@@ -26893,6 +26893,14 @@
       "bytes": 30,
       "sha256": "11153adc7c1c6c9c4fa559b6dde4b6e7f1a22361118e3b8b413754fccd8bcc63",
       "git_lfs": false
+    },
+    {
+      "path": "implementation/Iteration 4/Archived_bundle_metadata/01_Comprehensive_MultiTeacher_KD_and_Evaluation.ipynb",
+      "bytes": 1046905,
+      "sha256": "f9b4128e47e54c11861ae73a33fa5e3f260abdc80805d01651edd0786ded3812",
+      "git_lfs": false,
+      "source_archive": "implementation/Iteration 4/University Results/iteration4_results_checkpoints_and_predictions.zip",
+      "archive_member": "iteration4/01_Comprehensive_MultiTeacher_KD_and_Evaluation.ipynb"
     }
   ]
 }
