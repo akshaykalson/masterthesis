@@ -1,0 +1,28 @@
+{
+  "actual": {
+    "evaluation_models": 75,
+    "model_families": 25,
+    "conditions_per_model": 13,
+    "corruption_evaluations_per_model": 21,
+    "metrics_per_corruption_rows": 1575,
+    "metrics_by_training_run_rows": 975,
+    "classwise_by_training_run_rows": 7800,
+    "confusion_by_training_run_rows": 62400,
+    "prediction_cache_manifest_rows": 1575,
+    "remaining_missing_prediction_caches": 0
+  },
+  "expected": {
+    "evaluation_models": 75,
+    "model_families": 25,
+    "conditions_per_model": 13,
+    "corruption_evaluations_per_model": 21,
+    "metrics_per_corruption_rows": 1575,
+    "metrics_by_training_run_rows": 975,
+    "classwise_by_training_run_rows": 7800,
+    "confusion_by_training_run_rows": 62400,
+    "prediction_cache_manifest_rows": 1575,
+    "remaining_missing_prediction_caches": 0
+  },
+  "failures": {},
+  "status": "passed"
+}

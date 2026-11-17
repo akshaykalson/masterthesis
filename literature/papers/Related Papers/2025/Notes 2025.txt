@@ -1,0 +1,7 @@
+Updated most important 2025 papers (no change in ranking):
+
+Kumar et al. (KUMAR2~1.PDF) — still most important (blur robustness, degraded inputs).
+Fu et al. (FU2025~1.PDF) — still highly relevant (Agent-Poster, lightweight teacher candidate).
+Grover et al. (GROVER~1.PDF) — still relevant (lightweight student + pre-processing for uncontrolled/degraded settings).
+
+The BALACH-group papers are 2025 and useful for general baselines/datasets, but lower priority for your specific KD + robustness focus. Use Kumar/Fu/Grover as core 2025 citations.

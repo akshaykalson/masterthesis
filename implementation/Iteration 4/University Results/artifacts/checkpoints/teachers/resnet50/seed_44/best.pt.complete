@@ -1,0 +1,8 @@
+{
+  "completed": true,
+  "run_id": "teacher__resnet50__teacherseed44",
+  "replicate_seed": 44,
+  "teacher_seed": 44,
+  "best_epoch": 24,
+  "best_validation_macro_f1": 0.7794357627230875
+}

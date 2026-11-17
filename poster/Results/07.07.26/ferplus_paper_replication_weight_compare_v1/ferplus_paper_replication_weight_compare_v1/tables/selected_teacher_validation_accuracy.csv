@@ -1,0 +1,9 @@
+expert_for,paper_model,validation_class_accuracy,validation_samples
+neutral,WRN40_4,0.8583899127061105,1031
+happiness,VGG16,0.7158034528552457,753
+surprise,WRN50_2,0.7050561797752809,356
+sadness,WRN40_2,0.6193181818181818,352
+anger,SENet1_1,0.5789473684210527,247
+disgust,WRN40_1,0.3157894736842105,19
+fear,ResNeXt50_32X4D,0.23076923076923078,65
+contempt,DenseNet121,0.0,16

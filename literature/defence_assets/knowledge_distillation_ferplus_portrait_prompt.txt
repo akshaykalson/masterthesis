@@ -1,0 +1,23 @@
+Mode: built-in image generation / edit
+Final file: knowledge_distillation_ferplus_portrait.png
+Source face: figures/results/degradation_examples/happiness_clean.png
+
+Prompt
+
+Edit Image 1, the knowledge-distillation educational diagram. Image 2 is the ACTUAL FERPlus face asset to composite into the diagram.
+
+Output MUST be portrait, exact aspect ratio WIDTH:HEIGHT = 3:4 (HEIGHT:WIDTH = 4:3), ideally 1152 pixels wide by 1536 pixels tall. Do NOT output landscape. Redesign the arrangement to fit this portrait canvas naturally, without stretching any letters or the face. Preserve the scientific meaning and the restrained blue/teal/white style and large Arial-like text.
+
+Use the provided Image 2 face EXACTLY as the inset source. Preserve its grayscale, square crop, distinctive face, hairstyle, smile, expression and low-resolution pixels. Do NOT generate another face, do NOT redraw it, do NOT enhance or beautify it, do NOT hallucinate missing facial detail. Enlarge the source square as an ordinary inserted image only. Remove the female face from Image 1 everywhere. This source face can be repeated in the small inference section.
+
+Scientific layout:
+- Top centered square FERPlus face with heading "FERPlus image" and smaller text "Illustrative example".
+- Below it two clearly separate branches from that SAME image: one feeds the large blue Teacher on the left, labelled "Teacher", "ViT", "Trained and kept fixed"; the other feeds the compact teal Student on the right, labelled "Student", "ShuffleNetV2", "Learns during training". No teacher-to-student weight-copy arrow.
+- Below the Teacher, its output arrow goes to a simple text block "Soft class probabilities" with explanation "Relative confidence across expressions". From that block, route a BLUE guidance arrow upward/right TO the Student, labelled "Teacher guidance".
+- Below/right of the Student, a text block "Correct label: Happiness" sends a distinct TEAL arrow TO the Student, labelled "Label supervision". Both supervisory arrows point TO Student, never TO Teacher. Keep connectors clear, no overlaps with labels. The input from the photo is distinct from supervisory arrows.
+- Bottom quarter separated with a thin grey horizontal rule. Heading "After training: only the student is needed". Show the same supplied square face, an arrow to a small teal student symbol, an arrow to a text label "Predicted expression". Keep this horizontal mini-process inside the portrait width. No invented prediction probabilities.
+- At the very bottom add a small readable disclosure "PrivateTest_92552521 shown for illustration only." This picture explains a method; the shown test image was not used for training.
+- No charts, no invented numerical results, no extra titles, no watermark, no logos. No circles containing brains, robots, or unrelated decoration.
+
+Image 1 is an edit target and style reference. Image 2 is the exact face insert, not merely an identity or aesthetic reference. Render all requested labels accurately and generously spaced on the 3:4 portrait canvas.
+

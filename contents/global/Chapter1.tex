@@ -1,0 +1,142 @@
+\chapter{Introduction}
+\label{ch:introduction}
+
+\section{Context and Motivation}
+\label{sec:introduction-motivation-objective}
+\label{sec:introduction-context-motivation}
+
+Facial expressions form an important part of non-verbal communication. Facial
+expression recognition (FER) studies how computer systems can identify visible
+expressions, such as happiness, sadness, and surprise, from facial images or
+video. Potential applications include human--computer interaction, social
+robots, and driver monitoring, where facial cues can provide information that
+complements other inputs \cite{li2020deep}. These applications motivate systems
+that recognise expressions reliably under the image conditions encountered in
+practical use. This thesis focuses on static FER, in which an expression is
+recognised from a single image rather than from changes across video frames.
+
+FER has developed from methods based on manually designed image measurements
+to deep neural networks that learn useful visual patterns from labelled
+examples. Convolutional neural networks (CNNs), for example, learn filters
+that respond to patterns in the image, including those around the eyes and
+mouth \cite{li2020deep}. However, these patterns can become harder to distinguish
+when image quality decreases. Noise introduces random changes in pixel
+brightness, blur softens image detail, and reduced resolution leaves fewer
+pixels to represent the face. Experiments on object recognition have shown
+that otherwise successful neural networks can lose substantial accuracy under
+noise and blur \cite{dodge2016imagequality}. This motivates testing robustness:
+how well a model retains its recognition performance when its inputs are
+degraded, rather than judging it only on clear images.
+
+Recognition quality must also be considered alongside the resources needed to
+run a model. Compact FER models are useful for devices with limited computing
+power and memory, but reducing model size can make it harder to retain
+recognition accuracy \cite{cugu2019microexpnet}. Knowledge distillation (KD)
+addresses this problem by training a smaller student model with guidance from
+a larger teacher. In output-based distillation, the student learns from the
+correct expression labels and from the teacher's predicted probabilities
+across the expression classes \cite{hinton2015distilling}. MicroExpNet showed
+that this approach can support the development of compact FER models
+\cite{cugu2019microexpnet}. The question here goes beyond model size and
+clean-image accuracy: does this guidance also help the student recognise
+expressions when image quality deteriorates?
+
+ImageNet-C and ImageNet-P provide standard tests of image-classification
+robustness using corrupted images and sequences of small image changes,
+respectively \cite{hendrycks2019benchmarking}. These benchmarks concern object
+recognition, so their findings do not directly establish robustness for FER.
+
+The reviewed evidence motivates a controlled comparison that brings these
+questions together. A compact FER model should be tested with and without
+teacher guidance under the same image conditions. Examining noise, blur, and
+reduced resolution separately can then show whether the benefit of KD depends
+on the degradation and its strength. Results for individual emotions are also
+needed to establish whether any overall improvement is shared across the
+expression classes.
+
+\section{Problem Statement}
+\label{sec:introduction-problem-statement}
+
+Compact FER models can lose recognition accuracy when the images encountered
+during use differ in quality from those used for training. Although knowledge
+distillation allows a student to learn from a stronger teacher, better accuracy
+on clean images does not establish that this guidance also improves recognition
+of degraded faces. The central research question is whether teacher guidance
+learned from clean images helps a compact CNN recognise expressions when noise,
+blur, or reduced resolution is introduced only during testing. The problem is
+to determine whether the distilled student retains better recognition
+performance than the same architecture trained from expression labels alone
+when both are tested on the same degraded images.
+
+\section{Research Objectives and Contributions}
+\label{sec:introduction-contributions}
+\label{sec:introduction-objectives-contributions}
+
+The main objective is to assess whether KD improves FER robustness and to
+quantify how performance changes under standard and distilled training. The
+following objectives define the study's contributions:
+
+\begin{itemize}
+    \item \textbf{Assess the benefit of clean-image distillation for FER.}
+    Establish a comparison between scratch-trained and knowledge-distilled
+    ShuffleNetV2 students, keeping the architecture, training data, and shared
+    training settings the same across three matched runs. This provides
+    evidence on whether guidance from a ViT teacher improves the compact
+    student's recognition when the tested degradations are absent from
+    training.
+
+    \item \textbf{Quantify robustness for each degradation and strength.}
+    Apply Gaussian noise, Gaussian blur, and reduced resolution separately to
+    FERPlus test images, using four levels of each degradation. Evaluate the
+    saved models on identical test conditions, compare their performance with
+    the clean-image results, and report differences between the students. This
+    provides a detailed account of where KD helps or hurts as image quality
+    decreases.
+
+    \item \textbf{Examine whether the benefits extend across emotions.}
+    Use accuracy to assess how often predictions are correct. Complement it
+    with macro-F1, which gives each emotion equal weight while accounting for
+    missed and incorrect predictions. Examine individual emotion scores and
+    use confusion matrices to show which expressions are mistaken for one
+    another. This identifies gains and losses that overall accuracy alone
+    can hide.
+\end{itemize}
+
+\section{Outline of the Thesis}
+\label{sec:introduction-outline}
+
+The thesis is organised into six chapters:
+
+\begin{itemize}
+    \item \textbf{Chapter~\ref{chap:background}: Background.} Explains facial
+    expression recognition, the FERPlus dataset, and the CNN and transformer
+    architectures used in the study. It introduces knowledge distillation,
+    the three image degradations, and the measures used to evaluate
+    recognition performance.
+
+    \item \textbf{Chapter~\ref{chap:literature-review}: Literature Review.}
+    Reviews the development of FER models and the use of knowledge
+    distillation in FER. It examines previous findings on noise, blur, and
+    reduced resolution, then brings together the limitations of this evidence
+    to identify the research gap addressed by the thesis.
+
+    \item \textbf{Chapter~\ref{chap:methodology}: Methodology and
+    Implementation.} Describes FERPlus data preparation, the teacher and
+    student choices, and the training settings. It explains teacher
+    adaptation to FERPlus, baseline training, knowledge distillation, and the
+    generation of degraded test images. It also describes how repeated runs are matched
+    and how performance differences are calculated.
+
+    \item \textbf{Chapter~\ref{ch:results}: Experimental Results and
+    Analysis.} Compares the models on clean images and at each tested level of
+    noise, blur, and reduced resolution. It examines the distillation
+    settings, overall performance, and differences across emotions.
+    Grad-CAM visualisations then highlight image regions associated with the
+    models' class scores, followed by a summary of the findings.
+
+    \item \textbf{Chapter~\ref{ch:conclusion}: Conclusion.} Draws together
+    the findings on whether and under which conditions KD improves FER
+    robustness. It discusses the study's limitations and proposes future
+    work on broader evaluations, training and distillation methods, and the
+    models' internal responses to degraded images.
+\end{itemize}

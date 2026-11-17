@@ -1,0 +1,10 @@
+Most relevant 2026 papers (image-only, rechecked all project files):
+
+IAE-Net (Khan & Lee, Ini3E / KHAN20~2.PDF): Highly relevant. Uses DenseNet121 + channel/deformable attention + explicit knowledge distillation (for incremental updates). Tested on FER2013/FERPlus/KDEF/AffectNet. Perfect for teacher/student baselines + KD component.
+AA-ViT (Mou et al., CVyVt / MOU202~1.PDF): Highly relevant. Dynamic occlusion-aware adaptive attention ViT; directly targets occlusion (degraded input). Strong robustness focus on RAF-DB/FERPlus. Good for degraded-conditions baseline.
+Dual-EmoNet (Zeng & Liu, MmMUl / ZENG20~1.PDF): Relevant. Lightweight (42.5M params, 0.46 GFLOPs) dual-attention + GhostNorm + ArcFace; on RAF-DB/FERPlus/AffectNet. Excellent efficient student baseline.
+Mini-Xception improved (Sun et al., xkfwR / SUN202~1.PDF): Relevant. Very lightweight real-time model (79.96% FER2013). Strong student candidate for efficiency/edge deployment.
+ATR-Net (Biswas et al., 0TvkT / BISWAS~2.PDF): Relevant. Lightweight EfficientNet-B0 + attention; real-time HRI focus on FER2013/CK+/AffectNet-7. Good student baseline.
+
+Not relevant (2026 but weaker fit):
+SiaCon-DetNet (TfP4H), FERMam (krShF) — recent lightweight FER but no KD / no degraded-input focus.

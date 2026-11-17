@@ -1,0 +1,40 @@
+Use case: scientific-educational
+Asset type: a single landscape 16:9 figure for a master's thesis defence slide, not a PowerPoint file.
+Primary request: illustrate Phase 4, controlled degradation evaluation of facial expression recognition models. Make a crisp, highly readable academic workflow on a pure white background, at high resolution. Restrained navy text, blue and teal accents, clean sans-serif typography, spacious layout, no decorative clutter, no fake results charts.
+Input images: Image 1 is the clean FERPlus happiness example. Image 2 is its Gaussian-noise example. Image 3 is its Gaussian-blur example. Image 4 is its reduced-resolution example. These are supporting image inserts, NOT edit targets. Reuse the supplied face crops faithfully for the corresponding small thumbnails, do not invent a different face or add heat maps. The enlarged thumbnails illustrate appearance, not native pixel dimensions.
+
+Composition: one coherent left-to-right branching workflow with five clear stages. Use the upper 85% for the main diagram and a narrow lower strip for short protocol notes. Large, readable labels; avoid enclosing every label in a UI-style card. Thin clean connectors and ample white space. Title at top: "Phase 4: Degradation Evaluation".
+1. At left, source image 1, with labels "FERPlus PrivateTest", "3,153 images", and "Original 48 × 48 grayscale".
+2. The original image branches into FOUR independent alternative test conditions, stacked vertically in the next area. Show a small supplied thumbnail at each alternative, with the clean thumbnail reused for the clean branch. Explicitly label this area "Separate test conditions". Four labels and settings:
+"Clean" / "No added degradation"
+"Gaussian noise" / "σ = 5, 10, 15, 25" / "(0–255 pixel scale)"
+"Gaussian blur" / "σ = 0.5, 1.0, 1.5, 2.0 pixels"
+"Reduced resolution" / "36 × 36, 24 × 24, 16 × 16, 12 × 12" / "Restore to 48 × 48"
+These are ALTERNATIVES, NOT successive operations. Each selected strength starts from the original image. No links from noise to blur to resolution. Place a short explicit note under this area: "One degradation at a time".
+3. The four alternatives converge into ONE shared preparation stage labeled "Prepare model input", with three vertically ordered lines and small downward connectors: "Copy into 3 channels", "Resize to 224 × 224", "ImageNet normalisation". Preparation happens AFTER the chosen condition, never before degradation.
+4. Preparation branches to THREE independently evaluated saved model types, in parallel (not a model chain):
+"ViT teacher"
+"Scratch ShuffleNetV2"
+"Distilled ShuffleNetV2"
+Header: "Evaluate saved models". Underneath: "Weights stay fixed". The two student icons must be identical in architecture/size. The teacher may use a different simple network glyph. Do not draw a teacher-to-student training arrow: this is evaluation only.
+5. All three predictions feed a common comparison area labelled "Compare performance", with readable lines:
+"Accuracy"
+"Macro-F1"
+"F1 for each emotion"
+Then one compact equation: "KD gain = distilled − scratch"
+Use no invented numerical performance, probability distributions, or rising/falling result curves.
+
+Bottom protocol note, readable but secondary:
+"Same test images for all models"
+"Training seeds: 42, 43, 44"
+"Noise seeds: 101, 202, 303"
+These may be separate small text items spaced across the footer without boxes. Also a tiny nonintrusive caption for the photos: "Illustrative image examples".
+Prioritise clear sequence and readability. Use all required scientific labels exactly. Render multiplication signs and sigma cleanly. No outside sources or citations, no logos, watermarks, 3D decoration, UI navigation, dark background, extra stages, Grad-CAM maps, or claims about which model is better.
+
+Revision prompt:
+Edit the supplied evaluation diagram with exactly two corrections. Preserve its 16:9 dimensions, title, all words and settings, overall spacing, colours, the original face, all other thumbnails, and model icons.
+1. Correct the process-arrow routing in the "Prepare model input" area. The arrow from the merged four test-condition branches MUST enter the LEFT EDGE of "Copy into 3 channels" (the TOP blue box), NOT the Resize box. Then retain the existing two downward arrows: Copy into 3 channels to Resize to 224 × 224 to ImageNet normalisation. The ONLY outgoing arrow toward the three model branches MUST leave the RIGHT EDGE of "ImageNet normalisation" (the BOTTOM blue box). Remove the current arrow connecting the Resize box directly to models. Keep the three model branches in parallel and their outputs connected to Compare performance. Route the input connector neatly upward in the whitespace to the left of the top box, and the output connector neatly from the bottom box to the existing model fan-out rail on the right. No bypass of any preparation step.
+2. Replace ONLY the reduced-resolution thumbnail with the second supplied image, which is the ACTUAL exported reduced-resolution FERPlus example. Preserve its soft bicubic appearance, DO NOT invent coarse square blocks, mosaic squares, or pixel art. Keep the thumbnail in its current position and size.
+Image 1: edit target, the full diagram.
+Image 2: supporting exact replacement thumbnail for reduced resolution only.
+Do not change any other visual, words, data or layout.

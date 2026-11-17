@@ -1,0 +1,9 @@
+class_index,emotion,PrivateTest_samples
+0,neutral,1090
+1,happiness,893
+2,surprise,396
+3,sadness,384
+4,anger,273
+5,disgust,18
+6,fear,83
+7,contempt,16

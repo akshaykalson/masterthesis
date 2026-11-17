@@ -1,0 +1,12 @@
+introduces a Class-wise Expert-based Knowledge Distillation (CE-KD) framework for facial expression recognition, where multiple teacher models are trained as class-specific experts to address class imbalance in long-tailed datasets. Each expert focuses on a particular emotion class, and the student model learns class-specific knowledge through a tailored distillation loss. This approach improves recognition performance, especially for underrepresented expressions, while maintaining a lightweight student model.
+
+Objectives
+
+Reimplement the baseline CE-KD framework.
+Train and evaluate on one dataset used in the paper (e.g., FERPlus or RAF-DB).
+Extend the system by developing an Adaptive CE-KD method where the student learns from multiple expert teachers simultaneously, instead of relying on a single class-specific expert.
+Use the confidence scores (softmax outputs) of the teacher models to assign adaptive weights to each expert during knowledge distillation. This allows the student to learn from related expressions (e.g., fear and surprise) and better handle ambiguous cases.
+Compare baseline vs. Adaptive CE-KD using:
+Accuracy, Precision, and F1-score for overall performance.
+Per-class accuracy to evaluate improvements on confusing or minority expressions.
+Confusion matrix to analyze reduction in misclassification between similar emotions.

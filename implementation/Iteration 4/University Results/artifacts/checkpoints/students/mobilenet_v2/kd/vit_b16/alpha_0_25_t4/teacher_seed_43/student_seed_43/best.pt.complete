@@ -1,0 +1,10 @@
+{
+  "completed": true,
+  "run_id": "kd__mobilenet_v2__vit_b16__a0p25__t4__teacherseed43__studentseed43",
+  "seed": 43,
+  "replicate_seed": 43,
+  "teacher_seed": 43,
+  "student_seed": 43,
+  "best_epoch": 33,
+  "best_validation_macro_f1": 0.7865558250909048
+}

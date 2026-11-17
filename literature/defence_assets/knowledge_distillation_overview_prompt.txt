@@ -1,0 +1,24 @@
+Built-in image generation used.
+
+Initial prompt
+
+Create an original scientific teaching diagram for one master's thesis defence slide explaining output-based knowledge distillation. Wide landscape 16:9, high resolution, white background, clean flat vector-like infographic, restrained muted blue and teal matching a formal university presentation, large readable dark Arial-like sans-serif text, no logo or watermark. This is the picture placed beside slide text, not a complete slide. No title needed.
+
+Use this precise simple conceptual layout with generous whitespace:
+At left, a small tasteful grayscale illustrated smiling face labelled "Training image". Split one input arrow into two branches feeding the teacher at upper centre and the student at lower centre.
+Upper centre: large blue model symbol labelled "Teacher" with smaller labels "ViT" and "Already trained and kept fixed".
+Lower centre: smaller teal model symbol labelled "Student" with smaller labels "ShuffleNetV2" and "Learns during training".
+Teacher has an output arrow to the upper right labelled "Soft class probabilities". Represent these with a tiny schematic of bars of different heights with no invented numeric values, clearly just an illustration.
+From those teacher probabilities route a distinct blue guidance arrow towards the student, labelled "Teacher guidance". This arrow means a training signal, not direct copying of weights.
+At lower right a distinct source labelled "Correct expression label" and beneath it "Happiness". Route a teal arrow from this label towards the student labelled "Label supervision". Ensure arrows from the teacher probabilities and correct label point TO the student, and the image feeds both models. No arrows updating the teacher.
+Separate a slim bottom strip by a thin grey horizontal rule: exact text "After training: only the student is needed". On this strip show a small image icon, arrow to "Trained student", arrow to "Predicted expression".
+Ensure all labels are exact, no spelling errors, no duplicated stray text, no unnecessary formulas, no decorative neural brain images, no 3D, no shadows. The training section dominates; inference strip is subordinate. Large readable labels and a clear accurate teaching flow.
+
+Refinement 1
+
+Edit this knowledge-distillation diagram. Preserve all existing layout, face illustration, teacher and student symbols, arrows, lower inference strip and wording. Change ONLY the upper-right illustrative probability chart: show exactly EIGHT bars, labelled in this order 'Neutral', 'Happiness', 'Surprise', 'Sadness', 'Anger', 'Disgust', 'Fear', 'Contempt'. Happiness must be clearly the tallest bar. Give the other bars small varied nonzero heights. Do not add numerical values. Keep the heading 'Soft class probabilities' and add a smaller subtitle directly below that heading reading 'Illustrative example'. Enlarge or space the chart labels as needed to remain readable without touching other elements. These are schematic probabilities, not measured thesis results. No other changes.
+
+Final refinement
+
+Make one precise edit to this diagram: remove the ENTIRE upper-right bar chart, its bars, baseline, all emotion labels, and 'Illustrative example'. Retain the heading 'Soft class probabilities' in the same upper-right area. Directly beneath that heading replace the chart with ONLY these two centered lines of clear large dark text: 'Relative confidence' and 'across expression classes'. No bars, charts, numbers, icons, or additional labels in that area. Keep the incoming arrow from the teacher and outgoing curved arrow towards the student clearly connected to this probabilities area. Preserve absolutely all other image elements, labels, colors, layout and lower strip unchanged. The final diagram must contain no bar chart anywhere.
+

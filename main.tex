@@ -1,0 +1,180 @@
+% Copyright (C)  2013 Jana Traue (jana.traue[at]tu-cottbus.de)
+%
+% Permission is granted to copy, distribute and/or modify this document
+% under the terms of the GNU Free Documentation License, Version 1.3
+% or any later version published by the Free Software Foundation;
+% with no Invariant Sections, no Front-Cover Texts, and no Back-Cover Texts.
+% A copy of the license is included in the file entitled "LICENSE".
+%
+% =============================================================================
+% LATEX main filet
+% =============================================================================
+% -----------------------------------------------------------------------------
+%
+%
+% -----------------------------------------------------------------------------
+% include header: used packages, define commands, ....
+% -----------------------------------------------------------------------------
+\RequirePackage{fix-cm}		% fix support for modern type fonts
+\documentclass[%
+	paper=a4,				% use a4 paper
+	BCOR10mm,				% width of border for printing
+	DIV=13,					% proportion for empty and non-empty parts of a page
+	headinclude,			% include header in typearea calculation
+	%footinclude,			% include footer in typearea calculation
+	oneside,				% one sided printing
+	%twoside,				% two sided printing
+    cleardoublepage=empty,	% empty backsides for two sided printing
+	titlepage,				% support for title environment
+	%pointednumbers,		% numbers (in headlines) with ending points
+	pointlessnumbers,		% numbers (in headlines) without ending points
+	parskip=half,			% a half line beetwen paragraphs
+	%parintend=false,		% indentation and no skip between paragraphs
+	%chapterprefix,			% chapter names with prefix "Chapter"
+	chapterprefix=false,	% chapter names without prefix "Chapter"
+	headsepline,			% line below header
+	%footsepline,			% line above footer
+	%smallheadings,			% size of header is small
+	normalheadings,			% size of header is normal
+	%bigheadings,			% size of header is large
+	bibtotoc,				% include bibliography in table of contents
+	%bibtotocnumbered,		% include bibliography in table if contents (numbered)
+	liststotoc,				% include lists in table of contents
+	%liststotocnumbered,	% include lists in table of contents (numbered)
+	idxtotoc,				% include index in table if contents
+	fontsize=11pt,			% fontsize in points
+	pagesize=pdftex,		% define typearea for pdftex usage
+	%pagesize=dvips,		% define typearea for dvi/ps usage
+]{scrbook}					% class of the document
+\include{contents/global/header}
+
+\usepackage{fbox}
+\usepackage{array}
+\usepackage{amssymb}
+
+\usepackage{svg}
+
+
+\makeatletter
+\renewcommand{\@chapapp}{}% Not necessary...
+
+
+\newenvironment{chapquote}[2][2em]
+{\setlength{\@tempdima}{#1}%
+	\def\chapquote@author{#2}%
+	\parshape 1 \@tempdima \dimexpr\textwidth-2\@tempdima\relax%
+	\itshape}
+{\par\normalfont\hfill--\ \chapquote@author\hspace*{\@tempdima}\par\bigskip}
+\makeatother
+
+
+%%centered formula
+\newcommand{\formula}[1]{
+	\setlength{\abovedisplayskip}{5pt}
+	\setlength{\belowdisplayskip}{5pt}
+	\setlength{\abovedisplayshortskip}{5pt}
+	\setlength{\belowdisplayshortskip}{5pt}
+	\begin{center}
+		#1
+	\end{center}
+}
+
+\newcommand{\secref}[1]{\autoref{#1} \nameref{#1}}
+
+%------------------------
+% hides all figures in the document
+%-------------------------
+%\excludecomment{figure}
+%\let\endfigure\relax
+
+
+
+%
+% -----------------------------------------------------------------------------
+% set graphics path
+% -----------------------------------------------------------------------------
+\graphicspath{{figures/}}
+%
+%
+% -----------------------------------------------------------------------------
+% actual document
+% -----------------------------------------------------------------------------
+\begin{document}
+%
+% -----------------------------------------------------------------------------
+% title page
+\pagenumbering{alph}	% numbering with letters
+\include{contents/global/titlepage}
+\pagenumbering{gobble}
+% -----------------------------------------------------------------------------
+\include{contents/global/taskdescription}
+\include{contents/global/abstract}
+\include{contents/global/assertion}
+\include{contents/global/tableofcontents}
+
+% front matter: table of contents, ...
+\frontmatter			% start numbering pages
+\pagenumbering{roman}	% numbering with roman numbers
+\listoffigures
+\listoftables
+\include{contents/global/acronyms}
+%
+% show a list of all todos
+% \include{contents/todo}
+%
+% -----------------------------------------------------------------------------
+% main matter: all chapters
+\mainmatter
+\pagenumbering{arabic}	% numbering with arabic numbers
+%
+% thesis chapters
+\include{contents/global/Chapter1}
+\include{contents/global/background}
+\include{contents/global/literature_review}
+\include{contents/global/methodology}
+\include{contents/global/results}
+\include{contents/global/conclusion}
+
+
+% add more chapters here
+%
+% -----------------------------------------------------------------------------
+\cleardoublepage{}
+%
+% -----------------------------------------------------------------------------
+% bibliography
+%
+% for testing, prints all entries of your bibliography
+	
+%
+% english bibliography styles
+\begin{en}
+\bibliographystyle{unsrt}
+%\bibliographystyle{alpha}
+\end{en}
+%
+\begin{de}
+% german bibliography styles
+%\bibliographystyle{babunsrt}	% Babble Bibliography support
+\bibliographystyle{gerunsrt}	% Items sorted in citation order
+
+\end{de}
+%
+%
+% just an example to show how a bib file is included:
+% it might be removed when the demo chapter is removed
+\bibliography{bib/example}
+\include{contents/global/ai_declaration}
+%
+%------------------------------------------------------------------------------
+\cleardoublepage{}
+% appendix
+\pagenumbering{gobble}
+\pagenumbering{roman}	% numbering with roman numbers
+%\appendix
+%\include{contents/global/appendix}
+%\listoftodos[TODO]
+
+\end{document}
+
+

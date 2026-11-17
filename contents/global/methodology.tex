@@ -1,0 +1,1189 @@
+\chapter{Methodology and Implementation}
+\label{chap:methodology}
+
+The preceding chapters introduced FER and knowledge distillation and reviewed
+the evidence on robustness to degraded images. Building on this background,
+this chapter explains how the study compares the same ShuffleNetV2 architecture
+trained from scratch and with guidance from a ViT teacher. It begins with the
+teacher and student architectures, followed by the experimental workflow
+and model choices. It then describes FERPlus data
+preparation and the training procedures. It next explains how the models,
+trained on clean images, are tested under increasing noise, blur, and resolution
+loss. Finally, it presents the measures used to assess whether distillation
+improves recognition overall and across individual expression classes.
+
+\section{Teacher and Student Architectures}
+\label{sec:teacher-student-architectures}
+
+The experiments pair a compact ShuffleNetV2 x0.5 student with a ViT-B/16
+teacher. Both models receive the same prepared facial image and produce scores
+for the eight FERPlus expressions. Their internal structures differ: the
+student builds features through convolutional layers, while the teacher uses
+attention between image patches. This section describes the exact model
+structures. The following section explains how they are trained and compared.
+
+\subsection{Student Model Implementation}
+\label{subsec:student-shufflenet-architecture}
+
+This thesis uses the x0.5 version as its student CNN;
+it has fewer feature channels than the larger versions.~\cite{ma2018shufflenetv2} The architecture is
+created with TorchVision, and its final classifier is replaced to produce the
+eight FERPlus class scores. Both the baseline and distilled students use this
+same architecture and start from random weights.
+
+\textbf{Arrangement of the complete student network.}
+Figure~\ref{fig:shufflenetv2-overview} shows how the two unit types are connected,
+from top to bottom. Each stage begins with one downsampling unit (d), followed
+by standard units (c): three in Stage 2, seven in Stage 3, and three in Stage 4.~\cite{ma2018shufflenetv2}
+The notation $H\times W\times C$ gives the height, width, and number of
+channels. A kernel size gives the spatial neighbourhood used by an operation;
+the stride gives the number of positions by which it moves.~\cite{lecun1998gradient}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        font=\small,
+        block/.style={draw, rounded corners=2pt, fill=gray!5,
+                      text width=11.7cm, align=center, inner sep=5pt},
+        stage/.style={block, fill=blue!4},
+        node distance=0.25cm
+    ]
+        \node[block] (input) {\textbf{Model input}\\
+            $224\times224\times3$};
+        \node[block, below=of input] (conv1) {\textbf{Conv1: convolution + BN + ReLU}\\
+            Kernel $3\times3$, stride 2\\
+            $224\times224\times3\;\longrightarrow\;112\times112\times24$};
+        \node[block, below=of conv1] (pool) {\textbf{Max pooling}\\
+            Kernel $3\times3$, stride 2\\
+            $112\times112\times24\;\longrightarrow\;56\times56\times24$};
+        \node[stage, below=of pool] (s2) {\textbf{Stage 2: one (d) followed by three (c) units}\\
+            (d): $56\times56\times24\;\longrightarrow\;28\times28\times48$\\
+            (c) $\times3$: $28\times28\times48$ remains unchanged in size};
+        \node[stage, below=of s2] (s3) {\textbf{Stage 3: one (d) followed by seven (c) units}\\
+            (d): $28\times28\times48\;\longrightarrow\;14\times14\times96$\\
+            (c) $\times7$: $14\times14\times96$ remains unchanged in size};
+        \node[stage, below=of s3] (s4) {\textbf{Stage 4: one (d) followed by three (c) units}\\
+            (d): $14\times14\times96\;\longrightarrow\;7\times7\times192$\\
+            (c) $\times3$: $7\times7\times192$ remains unchanged in size};
+        \node[block, below=of s4] (conv5) {\textbf{Conv5: convolution + BN + ReLU}\\
+            Kernel $1\times1$, stride 1\\
+            $7\times7\times192\;\longrightarrow\;7\times7\times1{,}024$};
+        \node[block, below=of conv5] (avg) {\textbf{Global average pooling}\\
+            Average over each complete $7\times7$ feature map\\
+            $7\times7\times1{,}024\;\longrightarrow\;1\times1\times1{,}024$};
+        \node[block, below=of avg] (fc) {\textbf{Fully connected classifier}\\
+            1,024 pooled values $\longrightarrow$ 8 FERPlus class scores};
+        \foreach \a/\b in {input/conv1,conv1/pool,pool/s2,s2/s3,s3/s4,s4/conv5,conv5/avg,avg/fc}
+            \draw[->, thick] (\a) -- (\b);
+    \end{tikzpicture}
+    \caption[Top-down architecture of the ShuffleNetV2 x0.5 student.]{Top-down data flow through the implemented ShuffleNetV2 x0.5
+    student, adapted from Table~5 of Ma et al. \cite{ma2018shufflenetv2}.
+    Each stage uses the $1\times1$ and $3\times3$ depthwise convolutions shown
+    in Figure~\ref{fig:shufflenetv2-units}. All $1\times1$ convolutions use
+    stride 1; the $3\times3$ depthwise convolutions use stride 1 in (c) and
+    stride 2 in (d). Dimensions are height $\times$ width $\times$ channels.}
+    \label{fig:shufflenetv2-overview}
+\end{figure}
+
+The $224\times224$ model input is formed by resizing the FERPlus face image
+and repeating its grayscale values across three channels. Conv1 creates 24
+learned feature maps and reduces their height and width to $112\times112$.~\cite{ma2018shufflenetv2}
+Max pooling then keeps the strongest response in each $3\times3$ neighbourhood,
+moving with stride 2, to produce $56\times56\times24$.~\cite{torchvisionShuffleNetV2} From this point onward,
+the channels contain responses to learned patterns, not separate image colours.~\cite{lecun1998gradient}
+Stages 2, 3, and 4 progressively reduce the spatial size to $28\times28$,
+$14\times14$, and $7\times7$, while increasing the channel count to 48, 96,
+and 192.~\cite{ma2018shufflenetv2} The standard units between these reductions process the feature maps
+without changing their dimensions.~\cite{ma2018shufflenetv2}
+
+Conv5 combines the 192 channels into 1,024 channels using a $1\times1$
+convolution.~\cite{ma2018shufflenetv2} Global average pooling replaces each $7\times7$ map by its
+average, leaving a 1,024-number description of the face.~\cite{torchvisionShuffleNetV2} A fully connected
+layer, which forms a learned weighted combination of these values for each
+class, produces the eight FERPlus scores. Table~\ref{tab:shufflenetv2-architecture}
+summarises the layer settings. The original ImageNet model has 1,000 output
+classes; only its final classifier is replaced for the eight-class FERPlus task.
+
+With this eight-class classifier, the implemented ShuffleNetV2 x0.5 has
+349,992 trainable parameters. This provides a compact
+student for studying how teacher guidance changes its accuracy and robustness.
+
+\begin{table}[H]
+    \centering
+    \caption[Layer settings of the ShuffleNetV2 x0.5 student.]{Structure of the implemented ShuffleNetV2 x0.5 student, adapted
+    from Table~5 of Ma et al. \cite{ma2018shufflenetv2}. The final ImageNet
+    classifier is replaced by the eight-class FERPlus head.}
+    \label{tab:shufflenetv2-architecture}
+    \small
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{llllr}
+        \toprule
+        Part & Main operation & Output size & Channels & Units \\
+        \midrule
+        Conv1 & $3\times3$ conv. + BN + ReLU, stride 2 & $112\times112$ & 24 & 1 \\
+        MaxPool & $3\times3$ max pool, stride 2 & $56\times56$ & 24 & 1 \\
+        Stage 2 & 1 downsampling (d) + 3 standard (c) & $28\times28$ & 48 & 4 \\
+        Stage 3 & 1 downsampling (d) + 7 standard (c) & $14\times14$ & 96 & 8 \\
+        Stage 4 & 1 downsampling (d) + 3 standard (c) & $7\times7$ & 192 & 4 \\
+        Conv5 & $1\times1$ conv. + BN + ReLU, stride 1 & $7\times7$ & 1,024 & 1 \\
+        GlobalPool & Average over the complete $7\times7$ map & $1\times1$ & 1,024 & 1 \\
+        Classifier & Fully connected, 1,024 inputs to 8 outputs & 8 scores & -- & 1 \\
+        \bottomrule
+    \end{tabular}
+    }
+\end{table}
+
+\subsection{Teacher Model Implementation}
+\label{subsec:teacher-vit-architecture}
+
+The teacher uses the base-sized Vision Transformer, ViT-B/16, introduced by
+Dosovitskiy et al. \cite{dosovitskiy2021image}. The ``B'' denotes the base
+configuration, and ``16'' denotes the width and height of each image patch.~\cite{dosovitskiy2021image}
+The implementation uses TorchVision's model with official ImageNet-1K weights,
+providing a starting point that has already learned visual patterns.~\cite{torchvisionVitB16} Its
+original 1,000-class classifier is replaced by a linear layer with eight
+outputs for FERPlus \cite{torchvisionVitB16}. The whole model is then
+fine-tuned, meaning that its weights are updated further using FERPlus images.
+The training procedure is described in Section~\ref{sec:phase-teacher}.
+
+Each input has size $224\times224\times3$, after the grayscale face has been
+repeated across three channels and resized. Dividing the image into
+$16\times16$ patches produces a $14\times14$ grid of 196 patches.~\cite{dosovitskiy2021image} A learned
+projection converts each patch into a token containing 768 values.~\cite{dosovitskiy2021image} Adding the
+classification token gives 197 tokens, with learned position information added
+to the sequence.~\cite{dosovitskiy2021image} The purpose of these operations is explained in
+Section~\ref{subsec:background-transformers};
+Table~\ref{tab:vit-teacher-architecture} gives the settings used here.
+
+\begin{table}[H]
+    \centering
+    \caption[Architecture settings of the ViT-B/16 teacher.]{Architecture
+    settings of the implemented ViT-B/16 teacher, based on the base
+    configuration of Dosovitskiy et al. \cite{dosovitskiy2021image} and the
+    TorchVision implementation \cite{torchvisionVitB16}, with an eight-class
+    FERPlus classifier.}
+    \label{tab:vit-teacher-architecture}
+    \small
+    \begin{tabularx}{\textwidth}{lX}
+        \toprule
+        Component & Setting \\
+        \midrule
+        Model input & $224\times224\times3$ \\
+        Patch size & $16\times16$ pixels \\
+        Token sequence & 196 image patches + 1 classification token \\
+        Token size & 768 values \\
+        Encoder blocks & 12 \\
+        Attention heads per block & 12 \\
+        MLP in each block & $768\rightarrow3{,}072\rightarrow768$ values \\
+        Final classifier & 768 inputs $\rightarrow$ 8 expression scores \\
+        Trainable parameters & 85,804,808 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The sequence passes through 12 encoder blocks, each using 12 attention heads.~\cite{dosovitskiy2021image}
+Within each block, the MLP expands each token from 768 to 3,072 values,
+applies the Gaussian error linear unit (GELU), a smooth non-linear activation,
+and reduces it back to 768 values.~\cite{dosovitskiy2021image} This lets the block form new combinations
+of features while keeping the token size unchanged for the next block.~\cite{dosovitskiy2021image}
+Layer normalisation is applied before the attention and MLP operations, with
+skip connections around both.~\cite{dosovitskiy2021image} After the final block and normalisation, the
+classification token is sent to the eight-output linear classifier. The
+outputs are raw expression scores, which are converted to probabilities when
+needed for classification or distillation.~\cite{hinton2015distilling}
+
+With the replaced classifier, the teacher has 85,804,808 trainable parameters.
+Its larger capacity and ability to exchange information across the image
+motivate its role as the teacher; the model-selection evidence is discussed in
+Section~\ref{subsec:primary-pair-selection}.
+
+\section{Experimental Pipeline}
+\label{sec:experimental-design}
+
+Figure~\ref{fig:methodology-pipeline} shows the complete workflow. Phase~1
+produces the ViT teacher that later guides the student. Phase~2 produces the
+baseline ShuffleNet, which learns only from the FERPlus labels. Phase~3 produces
+the distilled ShuffleNet, which learns from the same labels and also receives
+guidance from the frozen ViT. In Phase~4, the baseline and distilled students
+are tested on exactly the same clean \texttt{PrivateTest} images and their
+degraded copies.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[
+        phase/.style={draw, rounded corners=2pt, fill=gray!8,
+                      minimum height=2.75cm, text width=0.19\textwidth,
+                      align=center, inner sep=5pt},
+        node distance=0.45cm
+    ]
+        \node[phase] (p1) {\textbf{Phase 1}\\[2pt]
+        Start with ImageNet-1K-pretrained ViT-B/16\\
+        Fine-tune on FERPlus\\[3pt]
+        \footnotesize\bfseries Frozen teacher checkpoints};
+        \node[phase, right=of p1] (p2) {\textbf{Phase 2}\\[2pt]
+        Train ShuffleNetV2 x0.5 from scratch on FERPlus\\[3pt]
+        \footnotesize\bfseries Baseline checkpoints};
+        \node[phase, right=of p2] (p3) {\textbf{Phase 3}\\[2pt]
+        Train ShuffleNet with logit-based KD from the frozen ViT\\[3pt]
+        \footnotesize\bfseries Distilled checkpoints};
+        \node[phase, right=of p3] (p4) {\textbf{Phase 4}\\[2pt]
+        Evaluate frozen models under controlled degradation\\[3pt]
+        \footnotesize\bfseries Evaluation records};
+
+        \draw[->, thick] (p1) -- (p2);
+        \draw[->, thick] (p2) -- (p3);
+        \draw[->, thick] (p3) -- (p4);
+    \end{tikzpicture}
+    \caption{Four-phase experimental pipeline used in this thesis.}
+    \label{fig:methodology-pipeline}
+\end{figure}
+
+Every main experiment is run three times, using seeds 42, 43, and 44.
+Table~\ref{tab:methodology-seed-pairing} shows how the runs are paired.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Seed pairing for the teacher, baseline student, and distilled
+    student.}
+    \label{tab:methodology-seed-pairing}
+    \small
+    \begin{tabularx}{\textwidth}{cXXX}
+        \toprule
+        Seed & ViT teacher & Baseline ShuffleNet & Distilled ShuffleNet \\
+        \midrule
+        42 & Teacher trained with seed 42
+           & Student trained with seed 42; no teacher guidance
+           & Student trained with seed 42 and guided by teacher 42 \\
+        43 & Teacher trained with seed 43
+           & Student trained with seed 43; no teacher guidance
+           & Student trained with seed 43 and guided by teacher 43 \\
+        44 & Teacher trained with seed 44
+           & Student trained with seed 44; no teacher guidance
+           & Student trained with seed 44 and guided by teacher 44 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+A seed is a starting number for generating repeatable random choices. The
+implementation uses it when creating the student's initial weights and when
+setting up the training-image loader. This loader groups images into batches
+and shuffles their order before each epoch, which is one pass through the
+training split. Its random-number generator is started with the run's seed.
+The image order therefore changes between epochs, but the same seed reproduces
+the sequence of orders when the loader setup and execution are unchanged.
+Validation and test images are not shuffled.
+
+Runs with the same seed are compared with one another: seed 42 with seed 42,
+seed 43 with seed 43, and seed 44 with seed 44. Each matched baseline and
+distilled ShuffleNet pair starts with the same weights and uses the same
+image-preparation settings, optimiser, learning-rate schedule, and stopping
+rule. The baseline receives no teacher guidance. The distilled student receives
+guidance from the ViT teacher shown in the same row. This makes teacher guidance
+the main planned difference between the two students.
+
+\subsection{Primary Teacher and Student Selection}
+\label{subsec:primary-pair-selection}
+
+The teacher and student have different jobs. The teacher should be large enough
+to learn detailed relationships in a facial image. It should also be able to use
+information from different parts of the face when one local detail becomes
+unclear. The student has the opposite requirement: it should be small enough for
+a device with limited memory and computing power. A large difference between
+the two models also makes the experiment a meaningful compression test. The
+question is then whether useful behaviour from the large model can be passed to
+the much smaller model. These requirements led to ViT-B/16 as the teacher and
+ShuffleNetV2 x0.5 as the student.
+
+Image degradation can make the small pixel details in every part of a face less
+clear. In that situation, the model may not be able to identify an expression
+from one local feature, such as the shape of the mouth, by itself. The
+combination of features across the whole face can still provide useful evidence.
+For example, a smile together with relaxed eyebrows suggests a different
+expression from a smile together with a furrowed brow. ViT-B/16 can compare such
+widely separated facial regions through self-attention. This gives the model a
+way to use the overall facial pattern when individual pixel-level details are
+weak or ambiguous.
+
+As reviewed in Section~\ref{sec:review-additive-noise}, Paul and Chen compared
+ViT-L/16 with the widely known ResNet-50 model \cite{paul2022vision}. That
+section presents their overall ImageNet-C comparison, including the results
+across several corruption types rather than noise alone. Their
+ImageNet-C tests included noise, several forms of blur, weather effects, changes
+in brightness and contrast, pixelation, and JPEG compression. The complete test
+set contained 19 corruption types at their strongest tested level. For the
+standard 15-corruption mean Corruption Error, ViT-L/16 obtained 45.45, while
+ResNet-50 obtained 76.70. A lower value is better, so the ViT made fewer mistakes
+after the images were corrupted. On ImageNet-P, the ViT also had a lower mean
+Flip Rate: 33.06 compared with 58.00 for ResNet-50. This means that the ViT's
+answer changed less often when small changes were made to an image. The authors
+linked this behaviour to attention heads that combine information from nearby
+and distant image regions. Although these experiments used ImageNet rather than
+FERPlus, they provide a scientific reason for selecting a full-attention ViT as
+the teacher in the present robustness study.
+
+The selected ViT-B/16 has 85,804,808 trainable parameters. This gives it far
+more room than the student to learn complex patterns and relationships between
+the eight expressions. The published robustness evidence and this large model
+capacity were the main reasons for selecting it as the teacher. A standard
+TorchVision implementation and official ImageNet-1K weights are also available.
+This makes the model easier for another researcher to reproduce. In Phase~1,
+these ImageNet-1K weights are loaded and the complete ViT model is then trained
+further on FERPlus.
+
+ShuffleNetV2 x0.5 was selected because it represents a genuinely small student.
+With the eight-class output layer used here, it has 349,992 trainable
+parameters. This is only about $0.41\%$ of the ViT-B/16 teacher's parameter
+count. Its channel-split and shuffle operations, described in
+Section~\ref{subsec:background-shufflenet}, allow features to be reused
+and combined with relatively few convolution operations.
+
+ShuffleNetV2 was also designed to reduce the time spent moving data through
+memory and to avoid many small operations that can slow down practical hardware
+\cite{ma2018shufflenetv2}. Its small size and economical operations make it a
+suitable student for an edge-oriented study. It also creates a strict test: can
+a truly constrained model learn useful guidance from ViT? The
+exact speed and memory use will still depend on the final device and the
+software used to run the model.
+
+The standard TorchVision ShuffleNetV2 implementation is used. Each student
+starts with random weights, so it learns
+FERPlus from the class labels and, during distillation, from the frozen ViT
+teacher.
+
+\subsection{Experimental Settings and Scope}
+\label{sec:model-selection}
+
+The temperatures $T=2$, $4$, and $8$ form a small comparison of how the amount
+of softening affects student learning. Softening makes the teacher's confidence
+in alternative expressions more visible to the student. These values have
+precedent in vision and FER distillation, including the studies of Cho and
+Hariharan and MicroExpNet \cite{cho2019efficacy,cugu2019microexpnet}. The primary
+temperature is $T=4$, which provides an intermediate degree of softening within
+this set. Testing $T=2$ and $T=8$ then shows whether less or more softening
+changes the student's performance.
+
+The hard-label weight $\alpha$ is varied to examine the balance between
+learning from the correct labels and following the teacher. The primary
+setting, $\alpha=0.25$, gives a larger weight to the teacher-guidance term.
+This places greater emphasis on learning from the teacher while keeping the
+correct labels as a direct source of supervision. The comparison setting,
+$\alpha=0.50$, gives the two loss terms equal weights, allowing the study to
+check whether giving the labels a greater role changes the outcome. Both
+values are tested at all three temperatures using the loss in
+Equation~\ref{eq:methodology-kd-objective}.
+
+\section{FERPlus Data and Shared Input Preparation}
+\label{sec:dataset-input}
+
+\subsection{Dataset Construction and Splits}
+\label{subsec:ferplus-selection}
+\label{subsec:ferplus-splits}
+
+FER2013 provides $48\times48$ grayscale facial images with predefined training
+and test splits.~\cite{goodfellow2013challenges} FERPlus retains these images
+and splits and adds crowd-sourced votes for each facial
+expression.~\cite{barsoum2016training} Eight expression classes are used:
+neutral, happiness, surprise, sadness, anger, disgust, fear, and
+contempt.~\cite{barsoum2016training}
+
+The dataset is prepared in two steps. First, the FER2013 and FERPlus CSV files
+are checked row by row. They must have the same number of rows, the same
+\texttt{Training}, \texttt{PublicTest}, and \texttt{PrivateTest} split label for
+each row, and exactly 2,304 pixel values between 0 and 255 for every image. These
+checks ensure that each FER2013 face is paired with the correct FERPlus vote
+row. The pipeline stops if any check fails.
+
+Second, the FERPlus majority-vote rule is applied to obtain one reliable class
+label. Categories that receive only one vote are first removed so that
+an isolated vote does not influence the decision. A sample is then kept only if
+one of the eight expression classes receives more than half of the remaining
+votes. Images are removed when the votes mainly indicate \emph{unknown} or
+\emph{non-face}, when no expression has a clear majority, or when no votes
+remain. This avoids forcing an ambiguous or invalid face into an expression
+class.
+
+Table~\ref{tab:ferplus-majority-examples} shows the original votes for three
+actual rows from the FERPlus annotation file, \texttt{fer2013new.csv}, in the
+same category order as Table~\ref{tab:ferplus-example-row}. All ten categories
+are included, including those with zero votes. These examples show why receiving
+the most votes is not enough: the winning expression must receive
+\emph{more than half} of the votes left after single votes are removed. Any
+remaining unknown or non-face votes also count towards this total.
+
+\begin{table}[H]
+    \centering
+    \caption[FERPlus vote examples and majority-vote decisions.]{Original FERPlus votes for three examples of the majority-vote
+    rule. The decisions after removing single votes are explained below.}
+    \label{tab:ferplus-majority-examples}
+    \small
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{rrrrrrrrrr}
+        \toprule
+        Neutral & Happiness & Surprise & Sadness & Anger & Disgust & Fear & Contempt & Unknown & Non-face \\
+        \midrule
+        \multicolumn{10}{l}{\textbf{(a)} \texttt{fer0000000.png}: no majority} \\
+        4 & 0 & 0 & 1 & 3 & 2 & 0 & 0 & 0 & 0 \\
+        \midrule
+        \multicolumn{10}{l}{\textbf{(b)} \texttt{fer0000003.png}: tied expressions} \\
+        4 & 0 & 0 & 4 & 1 & 0 & 0 & 0 & 1 & 0 \\
+        \midrule
+        \multicolumn{10}{l}{\textbf{(c)} \texttt{fer0000002.png}: accepted after single-vote removal} \\
+        5 & 0 & 0 & 3 & 1 & 0 & 0 & 0 & 1 & 0 \\
+        \bottomrule
+    \end{tabular}}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{Example (a): no majority.}
+    Removing the single sadness vote leaves 9 votes. Neutral has the largest
+    count, but $4/9$ is less than one half, so the image is excluded.
+    \item \textbf{Example (b): tied expressions.}
+    Removing the single anger and unknown votes leaves 8 votes, divided equally between
+    neutral and sadness. Each has $4/8=50\%$, which does not meet the strict
+    majority rule, so the image is excluded.
+    \item \textbf{Example (c): accepted after single-vote removal.}
+    Removing the single anger and unknown votes leaves 8 votes. Neutral then has
+    $5/8=62.5\%$, so the image is retained with the label neutral.
+\end{itemize}
+
+After this filtering, 31,412 images remain. Their class distribution is shown
+in Table~\ref{tab:ferplus-distribution}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{FERPlus samples retained after majority-vote processing.}
+    \label{tab:ferplus-distribution}
+    \small
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{lrrrrrrrrr}
+        \toprule
+        Split & Neutral & Happy & Surprise & Sad & Anger & Disgust & Fear & Contempt & Total \\
+        \midrule
+        Training & 8,740 & 7,287 & 3,149 & 3,014 & 2,100 & 119 & 532 & 119 & 25,060 \\
+        PublicTest & 1,182 & 865 & 415 & 351 & 287 & 24 & 62 & 13 & 3,199 \\
+        PrivateTest & 1,090 & 893 & 396 & 384 & 273 & 18 & 83 & 16 & 3,153 \\
+        \bottomrule
+    \end{tabular}}
+\end{table}
+
+The three FERPlus splits have different purposes, as shown in
+Table~\ref{tab:ferplus-split-roles}.
+
+\begin{table}[H]
+    \centering
+    \caption{How each FERPlus split is used in the experiments.}
+    \label{tab:ferplus-split-roles}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.18\textwidth}X}
+        \toprule
+        FERPlus split & How it is used \\
+        \midrule
+        \texttt{Training} & Used to train the models. The model weights are
+        updated using these images. \\
+        \texttt{PublicTest} & Checked after every training epoch. Its results
+        decide which saved checkpoint is kept and when training should stop.
+        These images do not directly update the model weights. \\
+        \texttt{PrivateTest} & Used only after all training decisions have been
+        completed. It provides the final results on clean and degraded images. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The \texttt{PrivateTest} results are never used to select a checkpoint or choose
+a training setting. This keeps the final test separate from model training and
+selection.
+
+\subsection{Shared Input Preparation}
+\label{subsec:clean-pipeline}
+
+FERPlus provides $48\times48$ grayscale images, but the selected pretrained
+ViT-B/16 weights expect three-channel images of $224\times224$ pixels. Each
+face is therefore enlarged to $224\times224$, and its grayscale values are
+copied into three identical channels. This changes the input format without
+adding colour or recovering missing facial detail. ShuffleNet receives the
+same image size and channels so that the teacher and students use a shared
+input format. Only ViT starts with downloaded ImageNet weights; both the
+baseline and distilled ShuffleNet students start with random weights.
+
+After resizing, the image is converted into a tensor, which is the numerical
+image format used by PyTorch. Pixel values are first scaled to the range 0 to 1.
+Each channel is then normalised: a fixed mean is subtracted and the result is
+divided by a fixed standard deviation. The means are
+$(0.485,0.456,0.406)$ and the standard deviations are $(0.229,0.224,0.225)$
+for the red, green, and blue channels. These standard statistics were derived
+from ImageNet images and are used here to match the normalisation expected by
+the selected pretrained ViT weights \cite{torchvisionVitB16}. The same fixed
+values are applied to \texttt{Training}, \texttt{PublicTest}, and
+\texttt{PrivateTest} for both ViT and ShuffleNet, keeping their input scaling
+consistent.
+
+Random image augmentation is applied only to \texttt{Training}. It provides
+varied versions of each face to help reduce overfitting.
+\texttt{PublicTest} and \texttt{PrivateTest} use fixed preparation so that
+evaluation is not affected by random augmentation. The controlled noise, blur,
+and resolution reductions are separate test conditions, applied only to
+\texttt{PrivateTest} images before this preparation.
+Table~\ref{tab:input-transforms} lists the augmentation operations and their
+exact settings.
+
+\begin{table}[H]
+    \centering
+    \caption{Image preparation during training and evaluation.}
+    \label{tab:input-transforms}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.18\textwidth}X}
+        \toprule
+        When the image is used & What happens to the image \\
+        \midrule
+        Training & Each image has a 50\% chance of being mirrored from left to
+        right. A crop covering between 90\% and 100\% of the original image area
+        is selected. The crop may be slightly wider or taller, with a
+        width-to-height ratio between 0.90 and 1.10. It is enlarged to
+        $224\times224$ using bicubic resizing, which estimates new pixels from
+        nearby values, with antialiasing to limit false pixel patterns.
+        Brightness and contrast may each change by up to 10\%. The grayscale
+        values are copied into three channels, converted to a tensor, and
+        normalised. \\
+        Validation and final testing & The complete image is enlarged to
+        $224\times224$ using the same resizing method, copied into three
+        channels, converted to a tensor, and normalised. No random mirror,
+        crop, brightness change,
+        or contrast change is used. The planned noise, blur, and resolution
+        changes are added separately only during Phase~4. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Teacher and Student Hyperparameter Setup}
+\label{subsec:training-hyperparameters}
+
+Table~\ref{tab:training-hyperparameters} brings together the training settings
+for the teacher and students. Both ShuffleNet versions use the same setup,
+except that the distilled student also receives the teacher-based loss
+described in Section~\ref{sec:kd-framework}. Keeping their other settings fixed
+makes teacher guidance the main planned difference in the student comparison.
+
+All models use AdamW, which adapts weight updates using past gradients and
+applies weight decay separately to discourage large weights
+\cite{loshchilov2019adamw}. The learning rate controls the update size. It
+increases from one fifth of the configured rate to the full rate during five
+warm-up epochs, then follows a smooth cosine-shaped decrease towards zero.
+The schedule changes once per epoch without restarting. The student uses a
+higher learning rate and a longer maximum training period because it learns
+from random weights rather than using ImageNet pretrained weights. These are fixed
+experimental settings, not values claimed to be optimal.
+
+\clearpage
+\begingroup
+    \small
+    \setlength{\LTcapwidth}{\textwidth}
+    \captionsetup{font=normalsize}
+    \begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.28\textwidth}*{2}{>{\raggedright\arraybackslash}p{\dimexpr0.36\textwidth-2\tabcolsep\relax}}@{}}
+    % Preserve the table's link destination in this template's longtable setup.
+    \noalign{\hypertarget{table.\theHtable}{}}
+    \caption{Consolidated hyperparameters and training setup for the teacher
+    and students.}
+    \label{tab:training-hyperparameters} \\
+        \toprule
+        Setting & ViT-B/16 teacher & ShuffleNetV2 x0.5 students \\*
+        \midrule
+        Starting weights & ImageNet-1K pretrained & Random; no pretraining \\*
+        Training loss & Cross-entropy & Baseline: cross-entropy; KD:
+        Equation~\ref{eq:methodology-kd-objective} \\*
+        Configured learning rate & $1\times10^{-4}$ & $3\times10^{-4}$ \\*
+        First-epoch learning rate & $2\times10^{-5}$ & $6\times10^{-5}$ \\*
+        Weight decay & $5\times10^{-2}$ & $1\times10^{-4}$ \\*
+        Maximum training length & 50 epochs & 75 epochs \\
+        \midrule
+        \multicolumn{3}{@{}l@{}}{\textit{Settings shared by the teacher and students}} \\*
+        \midrule
+        Updated layers & \multicolumn{2}{p{\dimexpr0.72\textwidth-2\tabcolsep\relax}@{}}{All layers; weight decay applies to all trainable parameters} \\*
+        Input and output & \multicolumn{2}{p{\dimexpr0.72\textwidth-2\tabcolsep\relax}@{}}{Three channels, $224\times224$ pixels; eight expression classes;
+        preparation in Table~\ref{tab:input-transforms}} \\*
+        Training / validation & \multicolumn{2}{p{\dimexpr0.72\textwidth-2\tabcolsep\relax}@{}}{\texttt{Training} / \texttt{PublicTest}} \\*
+        Hard-label supervision & \multicolumn{2}{p{\dimexpr0.72\textwidth-2\tabcolsep\relax}@{}}{Correct class labels; equal class weights; no label smoothing} \\*
+        Optimiser & \multicolumn{2}{p{\dimexpr0.72\textwidth-2\tabcolsep\relax}@{}}{AdamW; $\beta_1=0.9$, $\beta_2=0.999$, $\epsilon=10^{-8}$;
+        without AMSGrad} \\*
+        Training batch size & \multicolumn{2}{p{\dimexpr0.72\textwidth-2\tabcolsep\relax}@{}}{32 images} \\*
+        Learning-rate schedule & \multicolumn{2}{p{\dimexpr0.72\textwidth-2\tabcolsep\relax}@{}}{Five epochs of linear warm-up, then cosine decay to zero at
+        the final scheduled epoch; no restarts} \\*
+        Validation and selection & \multicolumn{2}{p{\dimexpr0.72\textwidth-2\tabcolsep\relax}@{}}{After each epoch; keep the checkpoint with the highest
+        \texttt{PublicTest} macro-F1} \\*
+        Early stopping & \multicolumn{2}{p{\dimexpr0.72\textwidth-2\tabcolsep\relax}@{}}{Patience of 10 epochs; improvement threshold $1\times10^{-4}$
+        in macro-F1 on its 0--1 scale} \\*
+        Numerical precision & \multicolumn{2}{p{\dimexpr0.72\textwidth-2\tabcolsep\relax}@{}}{Automatic mixed precision with gradient scaling;
+        initial scale 4,096} \\*
+        Training seeds & \multicolumn{2}{p{\dimexpr0.72\textwidth-2\tabcolsep\relax}@{}}{42, 43, 44} \\
+        \bottomrule
+    \end{longtable}
+\endgroup
+
+The AdamW parameters use the PyTorch defaults: the $\beta$ values control how
+much past update information is retained, and $\epsilon$ keeps divisions
+stable. The optional AMSGrad variant is disabled. Mixed precision uses smaller
+numerical formats for suitable GPU operations; gradient scaling protects small
+learning signals from rounding loss.
+
+After each epoch, any new highest \texttt{PublicTest} macro-F1 produces a saved
+checkpoint. The early-stopping counter is reset only when the score exceeds
+the previous best by more than $1\times10^{-4}$. Training stops after ten
+consecutive epochs without such an improvement, or at the maximum epoch
+limit. The best checkpoint is retained separately for each run.
+
+\section{Phase 1: Teacher Fine-Tuning}
+\label{sec:phase-teacher}
+
+Phase~1 adapts ViT-B/16 to FERPlus using the official TorchVision
+\texttt{ViT\_B\_16\_Weights.\allowbreak IMAGENET1K\_V1} weights. Its final layer is replaced
+with a new eight-class output layer, and all layers are fine-tuned on the
+\texttt{Training} split using the setup in
+Section~\ref{subsec:training-hyperparameters}. Cross-entropy loss penalises
+predictions that assign too little probability to the correct expression.
+For each of seeds 42, 43, and 44, the checkpoint with the highest
+\texttt{PublicTest} macro-F1 is then frozen to guide the corresponding
+distilled student in Phase~3.
+
+\section{Phase 2: Baseline Student Training}
+\label{sec:phase-baseline}
+
+Phase~2 trains ShuffleNetV2 x0.5 from random weights, with an eight-class output
+layer and no ImageNet pretraining or teacher guidance. All layers learn from
+the FERPlus \texttt{Training} split using cross-entropy loss and the student
+settings in Section~\ref{subsec:training-hyperparameters}. The best
+\texttt{PublicTest} macro-F1 checkpoint is retained for each seed. These
+baseline models provide the comparison for the distilled students, which
+use the same training setup with the additional teacher-based loss described
+in Section~\ref{sec:kd-framework}.
+
+\section{Phase 3: Knowledge Distillation}
+\label{sec:kd-framework}
+
+\subsection{Training the Student with Logit-Based Knowledge Distillation}
+\label{subsec:distillation-scheme}
+
+Section~\ref{subsec:hard-soft-supervision} introduced the hard-label and
+soft-label losses and the role of temperature. This section describes how that
+objective is implemented in Phase~3 to train a new ShuffleNetV2 x0.5 student
+using the frozen ViT teacher's output scores.
+
+During each training step, the same prepared batch of images from the FERPlus
+\texttt{Training} split is passed through both models. The ViT teacher is used
+only to produce its eight scores. It remains frozen, so none of its learned
+weights are changed. The ShuffleNet student remains in training mode and is the
+only model whose weights are updated. In simple terms, the teacher provides an
+answer for each training image, while the student performs the learning.
+
+Equation~\ref{eq:methodology-kd-objective} shows how the two sources of guidance
+are combined. The symbols $\mathbf{z}_t$ and $\mathbf{z}_s$ mean the eight raw
+scores from the teacher and student. The symbol $\mathbf{y}$ is the correct
+FERPlus label. Temperature $T$ controls how soft the two sets of scores become,
+and $\alpha$ controls the weight given to the correct label. The first loss,
+$\mathcal{L}_{\mathrm{CE}}$, is the cross-entropy loss. It checks whether the
+student gives a high score to the correct FERPlus class. The second loss,
+$D_{\mathrm{KL}}$, is the Kullback--Leibler divergence. It measures how different
+the student's softened pattern of eight class probabilities is from the
+teacher's pattern. A smaller Kullback--Leibler value means that the two patterns
+are more alike.
+
+\begin{equation}
+    \mathcal{L}_{\mathrm{KD}} =
+    \alpha\,\mathcal{L}_{\mathrm{CE}}(\mathbf{z}_s,\mathbf{y})
+    +(1-\alpha)T^2\,
+    D_{\mathrm{KL}}\!\left(
+      \operatorname{softmax}(\mathbf{z}_t/T)\,\middle\|\,
+      \operatorname{softmax}(\mathbf{z}_s/T)
+    \right).
+    \label{eq:methodology-kd-objective}
+\end{equation}
+
+The first part of the equation compares the student's answer with the correct
+FERPlus label. The second part also teaches the student how the teacher ranks
+the other possible expressions for that particular image. For illustration,
+suppose the softened teacher probabilities are 60\% for fear, 25\% for surprise,
+5\% for happiness, and 10\% shared among the other five classes. Fear is still
+the teacher's first choice, but surprise is a more plausible alternative than
+happiness. The correct label alone would only tell the student that the image
+belongs to the fear class. The teacher probabilities provide the additional
+information that the image could also be confused with surprise.
+
+Dividing both models' scores by the temperature before converting them to
+probabilities makes the lower-ranked alternatives more visible in the loss.
+The factor $T^2$ compensates for the reduction in the learning signal caused by
+temperature scaling. This follows the standard formulation explained in
+Section~\ref{subsec:hard-soft-supervision}.
+
+\subsection{Distillation Settings and Paired Replicates}
+\label{subsec:kd-settings}
+
+The main teacher--student pair is ViT-B/16 $\rightarrow$ ShuffleNetV2 x0.5. The
+primary reference setting is $\alpha=0.25$ and $T=4$. A second label weighting,
+$\alpha=0.50$, checks what happens when the correct label and the teacher are
+given equal coefficients. For both label weightings, temperatures 2, 4, and 8
+are tested. Section~\ref{sec:model-selection}, Experimental Settings and Scope,
+explains why these values were
+selected and why $T=4$ is the primary reference rather than a claimed universal
+optimum.
+
+All baseline and distilled ShuffleNet runs use the same image-preparation
+settings, optimiser, learning-rate schedule, stopping rule, and maximum number
+of epochs, regardless of whether their seed is 42, 43, or 44. These shared
+settings are listed in Table~\ref{tab:training-hyperparameters}. A different seed
+does not select a different optimiser or learning rate. It changes random
+choices such as the initial student weights and the shuffled image order.
+
+Seed matching determines which runs are compared. The distilled student with
+seed 42 is compared with the baseline student with seed 42, and the same pairing
+is used for seeds 43 and 44. Within each pair, the students start with the same
+randomly generated weights. Each distilled student is guided by the teacher
+with the corresponding seed: teacher 42 guides student 42, and similarly for
+43 and 44. This keeps the starting conditions comparable while teacher guidance
+is added. The stopping rule is shared, but the actual stopping epoch can differ
+because validation scores develop differently in each run.
+
+A checkpoint is a saved copy of a trained model. One checkpoint is kept from
+each run: the copy that obtained the highest macro-F1 on \texttt{PublicTest}.
+Table~\ref{tab:experiment-matrix} shows the checkpoints used in the main
+ViT--ShuffleNet experiment.
+
+\begin{table}[H]
+    \centering
+    \caption{Checkpoints used in the main ViT--ShuffleNet experiment.}
+    \label{tab:experiment-matrix}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.28\textwidth}Xr}
+        \toprule
+        Group & Settings & Saved checkpoints \\
+        \midrule
+        Fine-tuned teacher & ViT-B/16; seeds 42, 43, and 44 & 3 \\
+        Scratch baseline student & ShuffleNetV2 x0.5; seeds 42, 43, and 44 & 3 \\
+        ViT-distilled student & Temperatures $T\in\{2,4,8\}$ $\times$ label
+        weights $\alpha\in\{0.25,0.50\}$ $\times$ seeds 42, 43, and 44 & 18 \\
+        \midrule
+        Total & Eight training configurations & 24 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The checkpoint counts above describe how many trained models enter the final
+evaluation. Table~\ref{tab:training-config} brings the three training phases
+together and shows what each model learns from. The baseline and distilled
+students share the same training settings; only the distilled student receives
+the additional teacher-based loss. The detailed settings are given in
+Table~\ref{tab:training-hyperparameters}.
+
+\begin{table}[H]
+    \centering
+    \caption{Overall training setup for the teacher, baseline, and distilled
+    student.}
+    \label{tab:training-config}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.24\textwidth}*{3}{>{\raggedright\arraybackslash}X}}
+        \toprule
+        Setting & ViT-B/16 teacher & Baseline ShuffleNet & Distilled ShuffleNet \\
+        \midrule
+        Starting weights & ImageNet-1K & Random & Random; matched to baseline \\
+        Training guidance & Correct labels & Correct labels & Correct labels
+        and frozen ViT predictions \\
+        Configured learning rate & $1\times10^{-4}$ & $3\times10^{-4}$ &
+        $3\times10^{-4}$ \\
+        Weight decay & $5\times10^{-2}$ & $1\times10^{-4}$ & $1\times10^{-4}$ \\
+        Maximum epochs & 50 & 75 & 75 \\
+        Distillation settings & Not used & Not used &
+        $T\in\{2,4,8\}$; $\alpha\in\{0.25,0.50\}$ \\
+        \bottomrule
+    \end{tabularx}
+
+    \vspace{4pt}
+    \begin{minipage}{0.96\textwidth}
+    \footnotesize All phases use the \texttt{Training} split, AdamW, batches of
+    32 images, five warm-up epochs followed by cosine decay, and the same
+    early-stopping rule. Selection uses clean \texttt{PublicTest} macro-F1.
+    Each configuration is repeated with seeds 42, 43, and 44.
+    \end{minipage}
+\end{table}
+
+\section{Phase 4: Controlled Degradation Evaluation}
+\label{sec:degradation-pipeline}
+
+\subsection{Evaluation-Only Protocol}
+
+After training, the selected ViT-B/16 and ShuffleNetV2 x0.5 checkpoints are
+saved and are not changed again. These are the three ViT teacher checkpoints,
+the three scratch baseline ShuffleNet checkpoints, and the 18 distilled
+ShuffleNet checkpoints listed in Table~\ref{tab:experiment-matrix}.
+
+Every checkpoint is tested on the same 3,153 images from the FERPlus
+\texttt{PrivateTest} split. First, it is tested on the original images. These are
+called clean FERPlus images because no extra degradation has been added. Next,
+the same images are tested after adding every level of noise, blur, and reduced
+resolution listed in Table~\ref{tab:degradation-schedule}. The models are not
+trained or adjusted during these tests. Comparing the same saved models on
+clean and degraded versions shows how their performance changes when image
+quality becomes worse.
+
+Each degradation is added while the image is still in its original
+$48\times48$ grayscale form. Afterwards, the image is copied into three
+channels, enlarged to $224\times224$, and normalised before it is given to a
+model. This order is important for the reduced-resolution test. It ensures that
+detail is removed from the original small image before the common model-input
+resize is applied.
+
+Figure~\ref{fig:degradation-evaluation-flow} shows this order from the original
+test image to the recorded result. The four choices in the second box are
+alternatives. Exactly one is used in each test. An image is either left
+unchanged, given one selected noise level, given one selected blur level, or
+changed to one selected lower resolution. The degradations are not combined.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        flowstep/.style={draw, rounded corners=2pt, fill=gray!8,
+                         text width=0.66\textwidth, align=center,
+                         minimum height=0.72cm, inner sep=5pt},
+        node distance=0.34cm
+    ]
+        \node[flowstep] (d1) {Original $48\times48$ grayscale image from
+        \texttt{PrivateTest}};
+        \node[flowstep, below=of d1] (d2) {Choose exactly one alternative:
+        leave the image unchanged, add one selected AWGN level, apply one
+        selected blur level, or create one selected reduced-resolution version};
+        \node[flowstep, below=of d2] (d3) {Copy the grayscale values into three
+        identical channels};
+        \node[flowstep, below=of d3] (d4) {Enlarge the image to
+        $224\times224$ pixels};
+        \node[flowstep, below=of d4] (d5) {Apply the ImageNet normalisation
+        expected by the models};
+        \node[flowstep, below=of d5] (d6) {Pass the image through one saved
+        version of a model. The model does not learn or change during testing};
+        \node[flowstep, below=of d6] (d7) {Store its predicted class and eight
+        class probabilities for metric calculation};
+
+        \draw[->, thick] (d1) -- (d2);
+        \draw[->, thick] (d2) -- (d3);
+        \draw[->, thick] (d3) -- (d4);
+        \draw[->, thick] (d4) -- (d5);
+        \draw[->, thick] (d5) -- (d6);
+        \draw[->, thick] (d6) -- (d7);
+    \end{tikzpicture}
+    \caption{Order in which each test image is degraded, prepared, and
+    evaluated.}
+    \label{fig:degradation-evaluation-flow}
+\end{figure}
+
+\subsection{Degradation Generation}
+
+Sections~\ref{subsec:background-awgn}--\ref{subsec:background-resolution}
+explain what noise, blur, and reduced resolution do to image pixels. The purpose
+here is to describe exactly how these changes are used in the experiment. Every
+degraded image is created from the original FERPlus \texttt{PrivateTest} image,
+and the same created image is then shown to every saved version of every model.
+This prevents one model from receiving an easier or harder degraded copy than
+another model.
+
+Each degradation is tested at four strengths to show how performance changes
+as image quality becomes worse. The levels in
+Table~\ref{tab:degradation-schedule} were fixed before the final model
+comparisons and were chosen for the original $48\times48$ FERPlus images.
+Testing several strengths follows the general approach of ImageNet-C
+\cite{hendrycks2019benchmarking}, but the exact noise, blur, and resolution
+settings are specific to this experiment. The following paragraphs explain
+each operation, its selected values, and whether it requires repeated noisy
+copies or only one fixed degraded copy per image.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Clean and degraded image conditions used for final evaluation.}
+    \label{tab:degradation-schedule}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.28\textwidth}Xp{0.25\textwidth}}
+        \toprule
+        Image condition & Tested levels & Repetitions / seeds \\
+        \midrule
+        No added degradation (clean FERPlus) & Original image & 1 \\
+        AWGN & $\sigma\in\{5,10,15,25\}$ on the 0--255 scale
+        & 3 per level (seeds 101, 202, and 303) \\
+        Gaussian blur & $\sigma\in\{0.5,1.0,1.5,2.0\}$ pixels & 1 per level \\
+        Reduced resolution & $r\in\{36,24,16,12\}$ pixels & 1 per level \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsubsection{Additive White Gaussian Noise}
+\label{subsubsec:methodology-awgn}
+
+Four AWGN strengths are used: 5, 10, 15, and 25 on the usual 0--255 image scale.
+After division by 255, these values are approximately 0.02, 0.04, 0.06, and
+0.10. In simple terms, the typical size of the random pixel change is about
+2\%, 4\%, 6\%, or 10\% of the complete grayscale range. The first three values
+are close enough to show whether performance begins to fall gradually. The last
+value gives a clearly harder condition and shows whether a larger amount of
+noise changes the comparison between the baseline and distilled students. The
+four values therefore cover several useful strengths instead of relying on one
+arbitrary mild or severe example. Sarih et al. used the closely matching
+normalised Gaussian-noise values 0.02, 0.04, 0.06, 0.08, and 0.10 when studying
+several models, including ViT-B/16
+\cite{sarih2025certified}. Their experiment asked whether model predictions
+could resist deliberately designed image changes on CIFAR-10; it did not study
+ordinary FER image degradation. The paper is therefore evidence that the
+numerical range is useful for small images.
+
+AWGN is random, so two noisy copies made with the same strength are not normally
+identical. Three base seeds---101, 202, and 303---are used to create three
+separate but repeatable noise patterns for each image. These numbers are simply
+fixed identifiers; they do not make the noise stronger or weaker, and no claim
+is made that these particular numbers are better than other seed values. They
+were kept different from the training seeds 42, 43, and 44 so that training
+randomness and noise-generation randomness are easy to distinguish in the saved
+records.
+
+For each base seed, the image number is added to the seed before its noise is
+generated. Different test images therefore receive different noise patterns,
+and the same seed and image number recreate the same pattern. Every saved model
+is tested on the same three noisy versions. At each noise strength, its three
+accuracy scores are averaged, and its three macro-F1 scores are averaged
+separately. This reduces dependence on one unusually easy or difficult noise
+pattern. Three repetitions provide a practical check while keeping evaluation
+time manageable. Blur and reduced resolution need only one copy per level
+because their operations contain no random step.
+
+Equation~\ref{eq:methodology-awgn} records how one noisy pixel is created.
+$I_{ij}$ is one pixel of the original image after its value has been scaled
+between 0 and 1. The term $\varepsilon_{ij}$ is a random noise value drawn
+independently for that pixel from a normal distribution centred on zero. It can
+be positive or negative: adding a positive value brightens the pixel, while
+adding a negative value darkens it. For example, a pixel value of 0.40 becomes
+0.45 when the noise is $+0.05$, but becomes 0.35 when the noise is $-0.05$.
+The value $\sigma$ controls how widely the noise values are spread around zero.
+
+\begin{equation}
+    I_{\mathrm{noise},ij}=
+    \operatorname{clip}\!\left(I_{ij}+\varepsilon_{ij},0,1\right),
+    \qquad
+    \varepsilon_{ij}\sim\mathcal{N}\!\left(0,(\sigma/255)^2\right).
+    \label{eq:methodology-awgn}
+\end{equation}
+
+The notation $\mathcal{N}(0,(\sigma/255)^2)$ specifies the mean and variance of
+the normal distribution, not the lower and upper limits of the noise. The
+mean is zero, so positive and negative noise values are equally likely. The
+standard deviation is $\sigma/255$: dividing by 255 puts the selected noise
+strength on the same 0--1 scale as the pixels. The sampled noise
+value itself is not squared and can still be negative. In plain terms, each
+pixel receives a signed random change centred on zero, with a spread controlled
+by $\sigma/255$.
+
+The valid pixel range does not restrict the noise value. After the noise is
+added, a pixel can temporarily fall below 0 or above 1. The \emph{clip}
+operation brings it back into the valid range: values below 0 become 0, values
+above 1 become 1, and values already within the range remain unchanged.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        flowstep/.style={draw, rounded corners=2pt, fill=gray!8,
+                         text width=0.15\textwidth, align=center,
+                         minimum height=1.45cm, inner sep=4pt},
+        node distance=0.25cm,
+        font=\small
+    ]
+        \node[flowstep] (n1) {Take one original pixel $I_{ij}$ between 0 and 1};
+        \node[flowstep, right=of n1] (n2) {Draw positive or negative noise
+        $\varepsilon_{ij}$ centred on zero};
+        \node[flowstep, right=of n2] (n3) {Add the change:
+        $I_{ij}+\varepsilon_{ij}$};
+        \node[flowstep, right=of n3] (n4) {Clip the result to the valid range
+        from 0 to 1};
+        \node[flowstep, right=of n4] (n5) {Store the noisy pixel and repeat for
+        every pixel};
+
+        \draw[->, thick] (n1) -- (n2);
+        \draw[->, thick] (n2) -- (n3);
+        \draw[->, thick] (n3) -- (n4);
+        \draw[->, thick] (n4) -- (n5);
+    \end{tikzpicture}
+    \caption{How AWGN is added to an image. Every pixel receives its own
+    random brighter or darker change before the result is kept within the valid
+    grayscale range.}
+    \label{fig:methodology-awgn-flow}
+\end{figure}
+
+\subsubsection{Gaussian Blur}
+\label{subsubsec:methodology-blur}
+
+For the Gaussian-blur test, each original image is processed at $\sigma=0.5$,
+$1.0$, $1.5$, and $2.0$ pixels. The values rise in equal half-pixel steps. This
+creates four easy-to-compare stages, beginning with a small amount of softening
+and ending with a much wider blend of neighbouring pixels. The software includes
+pixels up to approximately three standard deviations away from the centre. For
+the four selected values, this produces kernel sizes of $5\times5$, $7\times7$,
+$11\times11$, and $13\times13$. Here, a kernel is the square group of nearby
+pixels blended to calculate each new pixel. On an original image that is only
+$48\times48$ pixels, this range moves from a small local blend to a blend that
+removes a noticeable amount of fine detail. Values larger than 2.0 were not
+needed for the planned range because the $13\times13$ kernel already covers a
+substantial neighbourhood in such a small face image. Kumar et al. also tested
+the numerical values 0.5, 1.0, 1.5, and 2.0 as the first four stages of an FER
+blur experiment \cite{kumar2025robustness}. Their input image resolution was
+different from those used here, so the match supports the chosen range.
+
+The Gaussian weighting and pixel-averaging procedure is explained in
+Section~\ref{subsec:background-blur}, with its mathematical formulation in
+Equation~\ref{eq:background-gaussian-blur}. In this implementation, TorchVision
+reflects nearby pixel values at image boundaries to fill missing neighbours.
+
+Blur does not generate a new random pattern. The same image and the same
+$\sigma$ always produce the same result. Each image is therefore processed once
+at every blur level, and every saved model version sees exactly that same copy.
+Repeating it with different seeds would only reproduce an identical image and
+would not add information.
+
+\subsubsection{Reduced Resolution}
+\label{subsubsec:methodology-resolution}
+
+The reduced-resolution sizes were chosen as simple fractions of the original
+$48\times48$ image. A size of $36\times36$ keeps three quarters of the original
+width and height, $24\times24$ keeps one half, $16\times16$ keeps one third, and
+$12\times12$ keeps one quarter. This gives a clear progression from a moderate
+reduction to a very small facial image. It also makes the meaning of every level
+easy to understand without a separate severity scale. Research on low-resolution
+FER similarly treats the loss of small facial details as an important practical
+problem, especially when faces are captured at a distance or with limited camera
+quality \cite{lee2024hard}.
+
+Each original image is separately reduced to one of these four sizes. Before the
+grid becomes smaller, antialiasing gently blends tiny pixel patterns that the
+smaller grid cannot display correctly. This prevents those patterns from turning
+into false jagged lines. The smaller image is then enlarged back to
+$48\times48$ using bicubic resizing, which estimates each enlarged pixel from
+nearby values. Enlarging the image restores the required number of rows and
+columns, but it cannot restore the facial detail that was removed. There is no
+random choice in this operation, so one copy per resolution is sufficient. A
+fuller explanation of antialiasing and bicubic resizing is given in
+Section~\ref{subsec:background-resolution}.
+
+\subsection{Metrics and Paired Analysis}
+\label{sec:evaluation-protocol}
+
+Accuracy and macro-F1 are the primary metrics. Accuracy describes the overall
+proportion of correct predictions. Macro-F1 assigns equal weight to every
+expression class, which is important because FERPlus is strongly imbalanced.
+Per-class precision, recall, F1, support, and confusion matrices are retained
+for class-level interpretation.
+
+For each matched training seed and image condition, KD gain is calculated
+separately for accuracy and macro-F1 by subtracting the baseline student's
+score from the distilled student's score:
+
+\begin{equation}
+    \begin{aligned}
+        \text{Accuracy gain}
+        &=\text{distilled accuracy}-\text{baseline accuracy},\\
+        \text{Macro-F1 gain}
+        &=\text{distilled macro-F1}-\text{baseline macro-F1}.
+    \end{aligned}
+    \label{eq:paired-kd-delta}
+\end{equation}
+
+A positive gain means that the distilled student performed better on that metric; a negative gain
+means it performed worse. For illustration, accuracies of 80\% for the distilled
+student and 78\% for the baseline give an accuracy gain of $+2$ percentage
+points. If their macro-F1 scores are 0.62 and 0.61, the macro-F1 gain is
+$+0.01$, or $+1$ percentage point when macro-F1 is reported as a percentage.
+
+Figure~\ref{fig:paired-metric-flow} shows the calculation for one distillation
+setting and one image condition. It is repeated for seed pairs 42, 43, and 44.
+For noise, each model's score is first averaged over its three noise patterns,
+as explained above, before the baseline is subtracted.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        metricstart/.style={draw, rounded corners=2pt, fill=gray!8,
+                            text width=0.84\textwidth, align=center,
+                            minimum height=0.9cm, inner sep=5pt},
+        metricbox/.style={draw, rounded corners=2pt, fill=gray!5,
+                         text width=0.38\textwidth, align=center,
+                         minimum height=1.65cm, inner sep=5pt},
+        metricend/.style={draw, rounded corners=2pt, fill=gray!12,
+                          text width=0.38\textwidth, align=center,
+                          minimum height=1.2cm, inner sep=5pt},
+        node distance=0.55cm,
+        font=\small
+    ]
+        \node[metricstart] (condition) {Choose one KD setting $(T,\alpha)$ and
+        one image condition. Use each model's predictions for the same 3,153
+        \texttt{PrivateTest} images.};
+
+        \node[metricstart, below=of condition] (pair) {Compare distilled and
+        baseline ShuffleNet with matching seeds:\\[2pt]
+        42 with 42, 43 with 43, and 44 with 44.\\[2pt]
+        Calculate the following two gains for each pair.};
+
+        \node[metricbox, below=of pair, xshift=-0.23\textwidth] (accuracy)
+        {\textbf{Accuracy gain}\\[4pt]
+        Distilled accuracy\\$-$ Baseline accuracy};
+        \node[metricbox, below=of pair, xshift=0.23\textwidth] (f1)
+        {\textbf{Macro-F1 gain}\\[4pt]
+        Distilled macro-F1\\$-$ Baseline macro-F1};
+
+        \node[metricend, below=of accuracy] (accuracymean)
+        {Average the three accuracy gains.};
+        \node[metricend, below=of f1] (f1mean)
+        {Average the three macro-F1 gains.};
+
+        \draw[->, thick] (condition) -- (pair);
+        \draw[->, thick] (pair) -- (accuracy);
+        \draw[->, thick] (pair) -- (f1);
+        \draw[->, thick] (accuracy) -- (accuracymean);
+        \draw[->, thick] (f1) -- (f1mean);
+    \end{tikzpicture}
+    \caption{Separate calculations of KD accuracy gain and KD macro-F1 gain.
+    Each subtracts the baseline score from the distilled score under the same
+    test condition and then averages the gains across the three matched seed
+    pairs.}
+    \label{fig:paired-metric-flow}
+\end{figure}
+
+For each degradation level, accuracy and macro-F1 are averaged across the three
+training runs, and KD gains are calculated by averaging the matched-seed
+differences using unrounded scores. Results are compared across degradation
+levels to assess whether the observed patterns are consistent. These findings
+reflect the three training seeds evaluated and do not establish performance
+across all possible runs.
+
+\section{Implementation and Reproducibility}
+\label{sec:auditability}
+
+The experiments were implemented in a Jupyter notebook using Python 3.9.23
+and PyTorch 2.1.2 with CUDA 12.1 on an NVIDIA RTX A6000 GPU. PyTorch provides
+the model-training operations, while TorchVision supplies the ViT and
+ShuffleNet implementations and the image-preparation functions. NumPy and
+pandas are used to organise the data and results, and scikit-learn is used to
+calculate the evaluation metrics.
+
+The same notebook covers data preparation, teacher training, baseline and
+distilled student training, and final evaluation. The data splits, training
+settings, and seeds are specified in the preceding sections. For each run, the
+settings, training history, best saved model, and test predictions are retained.
+These records allow the reported scores to be recalculated and linked to the
+corresponding experiment.
+
+\section{Summary}
+\label{sec:methodology-conclusion}
+
+The methodology follows four phases: training the ViT teacher, training the
+baseline ShuffleNet, training the distilled ShuffleNet, and testing the saved
+models on clean and degraded images. The main comparison uses ViT-B/16 as the
+frozen teacher and ShuffleNetV2 x0.5 as the small student. All student runs use
+the same data splits and training settings, and matching seeds are paired for
+comparison. The planned difference is that the distilled student also receives
+guidance from ViT. Because noise, blur, and
+reduced resolution are added only after training, the final results show whether
+this teacher guidance changes how well the student handles image damage that it
+did not see during training.
+
+Chapter~\ref{ch:results} presents the results on clean images and at each tested
+degradation strength, using accuracy, macro-F1, and results for individual
+emotions to compare the models. It also includes Grad-CAM visualisations to
+illustrate which image regions support the baseline and distilled students'
+predictions.

@@ -1,0 +1,131 @@
+\chapter{Conclusion}
+\label{ch:conclusion}
+
+This thesis assessed whether knowledge distillation improves facial expression
+recognition under degraded inputs and quantified how performance changes as
+image quality decreases. A ShuffleNetV2 x0.5 student guided by a ViT-B/16
+teacher was compared with the same architecture trained from expression labels
+alone. All models learned from clean FERPlus images and were evaluated under
+matching Gaussian noise, Gaussian blur, and reduced-resolution conditions.
+
+With the primary KD setting, the distilled student achieved higher mean
+accuracy throughout the tested blur and reduced-resolution ranges. It also
+improved accuracy under mild noise, but fell below the scratch student under
+stronger noise. The gains were less consistent for macro F1, which gives each
+emotion equal weight, and less-represented expressions such as contempt and
+disgust remained difficult. Higher overall accuracy therefore did not mean
+that every emotion was recognised more reliably.
+
+Overall, learning from a strong teacher did not guarantee better robustness:
+the benefit depended on the type and strength of the degradation and on the
+emotion being recognised. The Grad-CAM example also showed that the two
+students could highlight different regions of the same degraded face, without
+establishing the cause of their performance differences. The thesis thus
+provides a controlled assessment of where distillation helps and where its
+benefits do not extend, while leaving the internal causes for further study.
+
+\section{Contributions}
+\label{sec:conclusion-contributions}
+
+The experiments reported in Chapter~\ref{ch:results} provided three main
+contributions:
+
+\begin{itemize}
+    \interlinepenalty=10000
+    \item \textbf{A controlled comparison of clean-image KD for FER.}
+    The study compared ShuffleNetV2 x0.5 students trained with and without
+    ViT-B/16 guidance. Both used the same clean training images and shared
+    settings across three matched runs.
+
+    \item \textbf{Evidence across degradation types and strengths.}
+    Gaussian noise, Gaussian blur, and reduced resolution were applied
+    separately to FERPlus test images at four levels each. The comparisons
+    documented how the difference between scratch and distilled training
+    changed as image quality decreased, identifying both the benefits and
+    limits of KD.
+
+    \item \textbf{Evaluation across emotion classes.}
+    The analysis combined accuracy, macro-F1, per-emotion F1 scores, and
+    confusion matrices. It showed that the benefits of KD were uneven across
+    expressions, with higher overall accuracy sometimes accompanied by poorer
+    recognition of underrepresented emotions.
+\end{itemize}
+
+\section{Limitations}
+\label{sec:conclusion-limitations}
+\label{sec:conclusion-limitations-future}
+
+The findings should be interpreted within the following limits:
+
+\begin{itemize}
+    \interlinepenalty=10000
+    \item \textbf{Dataset and model coverage.} The study uses FERPlus and one
+    teacher--student pair. The observed pattern cannot be assumed to hold for
+    other FER datasets or model architectures.
+
+    \item \textbf{Rare-expression evaluation.} The test set contains only 18
+    disgust and 16 contempt images, so a few predictions can substantially
+    change their scores. Uneven gains across emotions have also been reported
+    in FER distillation experiments by Win et al.\ \cite{win2025cekd}; teacher
+    guidance does not ensure equal improvement across classes.
+
+    \item \textbf{Clean-image training.} All models were trained on clean
+    images only. This design tests robustness to degradations not seen during
+    training, but does not show how the comparison would change if the models
+    also learned from degraded images.
+
+    \item \textbf{Distillation method.} The study evaluates response-based,
+    or logit-based, distillation using probabilities calculated from the
+    teacher's final class scores. Its findings are limited to this approach
+    and the settings tested, rather than knowledge distillation in general.
+
+    \item \textbf{Scope of the visual analysis.} The Grad-CAM study uses one
+    happiness image, training seed 42, and noise base seed 101. It illustrates
+    differences in the highlighted regions, but does not establish which
+    changes in the internal weights or learned patterns caused the performance
+    differences. Explanations for the contrasting results under noise, blur,
+    and reduced resolution therefore remain hypotheses.
+\end{itemize}
+
+\section{Future Work}
+\label{sec:conclusion-future-work}
+
+The following studies could extend the evaluation and address these limits:
+
+\begin{itemize}
+    \interlinepenalty=10000
+    \item \textbf{Broader dataset and model comparisons.} Repeat the same
+    controlled comparison on other FER datasets and with other teacher and
+    compact student architectures. This would test how widely the observed
+    degradation-specific benefits apply.
+
+    \item \textbf{Underrepresented emotions.} Use larger test sets for rare
+    expressions and examine class-wise distillation to assess whether it
+    improves their recognition. Report accuracy, macro F1, and individual
+    emotion scores together so that gains for frequent expressions do not
+    hide losses for less-represented ones.
+
+    \item \textbf{Training with degraded images.} Train the teacher, scratch
+    student, and distilled student on mixtures of clean and degraded images.
+    This would test whether exposure to noise, blur, and reduced resolution
+    improves robustness and makes the teacher's guidance more useful. Both
+    students should receive the same training-image conditions to separate
+    the benefit of distillation from that of learning from degraded inputs.
+
+    \item \textbf{Other distillation methods.} Compare response-based
+    distillation with feature-based distillation, which transfers information
+    from intermediate layers, and relation-based distillation, which transfers
+    relationships such as similarities between training images
+    \cite{mansourian2025survey}. These methods could be tested separately or
+    combined to assess whether additional teacher guidance improves robustness.
+
+    \item \textbf{Internal responses across degradations.} Teacher guidance
+    changes the gradients, the signals used to update the student's weights
+    \cite{hinton2015distilling}. To investigate how this affects recognition,
+    compare the students' feature maps, which show responses to learned image
+    patterns, under noise, blur, and reduced resolution. Use the same images
+    and degradation strengths across models, extend the analysis to more
+    images and training seeds, and test how the identified patterns affect
+    class scores. This would move beyond measuring performance differences
+    towards explaining how the training procedures produce them.
+\end{itemize}

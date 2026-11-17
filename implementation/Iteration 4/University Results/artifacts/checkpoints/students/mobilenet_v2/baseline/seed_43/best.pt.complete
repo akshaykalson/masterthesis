@@ -1,0 +1,10 @@
+{
+  "completed": true,
+  "run_id": "baseline__mobilenet_v2__studentseed43",
+  "seed": 43,
+  "replicate_seed": 43,
+  "teacher_seed": null,
+  "student_seed": 43,
+  "best_epoch": 46,
+  "best_validation_macro_f1": 0.7649661709407085
+}

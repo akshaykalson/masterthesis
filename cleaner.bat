@@ -1,0 +1,1 @@
+DEL *.aux *.bbl *.blg *.cut *.dvi *.log *.out *.pdfsync *.ps *.synctex.gz *.tdo *.toc *.tex~ *.backup *.synctex(busy) *.lof *.lot

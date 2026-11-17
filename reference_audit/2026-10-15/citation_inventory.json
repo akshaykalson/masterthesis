@@ -1,0 +1,1674 @@
+{
+  "pdf_sha256": "cc7e9b3e7958c7420048e0cb9d2191ab7129f7936eee9b209cff0bbdd67baf01",
+  "compiled_entries": 48,
+  "database_entries": 78,
+  "source_citation_commands": 95,
+  "expanded_source_citation_uses": 113,
+  "unique_visibly_cited_sources": 47,
+  "pdf_citation_links": 116,
+  "bibliography_only_keys": [
+    "baidya2021combining"
+  ],
+  "unused_database_entries": [
+    "lecun1998gradient",
+    "sun2026lightweight",
+    "aza2025lowresolution",
+    "mou2026dynamic",
+    "ali2025enhanced",
+    "grover2025enhancing",
+    "khan2013framework",
+    "kim2022squeeze",
+    "tian2024tricaffnet",
+    "zhang2022confidenceaware",
+    "li2021adaptively",
+    "rouissi2025adaptive",
+    "khan2026iae",
+    "mollahosseini2017affectnet",
+    "romero2014fitnets",
+    "zagoruyko2016paying",
+    "park2019relational",
+    "shin2022teaching",
+    "nan2022amobilenet",
+    "sandler2018mobilenetv2",
+    "howard2019mobilenetv3",
+    "howard2017mobilenets",
+    "he2016deep",
+    "li2024emotion",
+    "fernandez2019feratt",
+    "ma2024pigface",
+    "zhou2023distilling",
+    "arani2021noise",
+    "daultani2024degraded",
+    "shao2022adversarial"
+  ],
+  "issues": [],
+  "inventory": [
+    {
+      "number": 1,
+      "key": "li2020deep",
+      "bibliography_report_page": "89",
+      "source_citations": [
+        {
+          "file": "contents/global/taskdescription.tex",
+          "line": 5,
+          "command": "cite",
+          "paragraph": "Facial Expression Recognition (FER) \\cite{li2020deep} is an important component of affective computing systems used in applications such as human--computer interaction, behavioral analysis, and intelligent monitoring. Recent advances in deep learning have significantly improved FER performance through large convolutional and transformer-based architectures trained on datasets collected in-the-wild conditions \\cite{bodapati2022fernet, mao2025poster}. Despite these advances, FER models are typically trained and evaluated on images of relatively good visual quality and may experience performance degradation when input images are affected by factors such as low resolution, motion blur, sensor noise, or compression artifacts. These conditions frequently occur in real-world capture and transmission scenarios, making robustness an important requirement for practical FER deployment."
+        },
+        {
+          "file": "contents/global/taskdescription.tex",
+          "line": 7,
+          "command": "cite",
+          "paragraph": "Knowledge Distillation (KD) has been widely studied as a technique for transferring knowledge from a large teacher model to a smaller student network during training \\cite{mansourian2025survey}. In FER research, KD has primarily been explored for model compression and efficiency improvement while maintaining recognition accuracy. However, its role in improving model robustness under degraded input conditions has received limited attention, as most existing FER studies focus on standard evaluation settings \\cite{li2020deep, maiden2025complex}. Consequently, it remains unclear whether the knowledge transferred from a high-capacity teacher network can help student models learn more stable and generalizable facial representations that remain effective under degraded visual conditions."
+        },
+        {
+          "file": "contents/global/abstract.tex",
+          "line": 6,
+          "command": "cite",
+          "paragraph": "Facial expression recognition (FER) classifies visible facial expressions and\nsupports applications such as human--computer interaction \\cite{li2020deep}.\nKnowledge distillation (KD) trains a compact student model using information\nfrom a larger teacher. In response-based KD, this guidance consists of the\nteacher's predicted class probabilities \\cite{mansourian2025survey}. This\nthesis examines whether such guidance improves a compact FER model's\nrobustness to image degradations that are absent from training."
+        },
+        {
+          "file": "contents/global/Chapter1.tex",
+          "line": 9,
+          "command": "cite",
+          "paragraph": "Facial expression recognition (FER) classifies visible expressions in facial\nimages and supports applications such as human--computer interaction\n\\cite{li2020deep}. In practical use, noise, blur, and low resolution can weaken\nthe visual cues needed to distinguish expressions. Good performance on clear\nimages therefore needs to be accompanied by robustness: the ability to retain\nuseful recognition performance as image quality decreases."
+        },
+        {
+          "file": "contents/global/background.tex",
+          "line": 33,
+          "command": "cite",
+          "paragraph": "An image-based FER pipeline normally contains face acquisition, preprocessing,\nfeature extraction, and classification. Earlier systems separated feature\nengineering from classification, whereas modern deep networks learn both stages\njointly from data. Li and Deng organise deep FER systems around these learned\nrepresentations and identify pose, illumination, occlusion, identity variation,\nand annotation uncertainty as persistent challenges in unconstrained settings\n\\cite{li2020deep}. These factors are especially important when the input is\ncaptured outside a controlled laboratory."
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 58,
+          "command": "cite",
+          "paragraph": "Early FER systems typically detected and aligned the face, extracted\nhand-crafted features, and used a separate classifier such as a support vector\nmachine (SVM) to assign an expression label. These features followed fixed rules\ndesigned by researchers to describe facial edges and textures. Local Binary\nPatterns (LBP), for example, summarised local brightness differences. Shan et\nal. showed that LBP combined with an SVM provided an effective, low-cost FER\napproach, although accuracy decreased when training and testing used different\ndatasets \\cite{shan2009facial}. The Static Facial Expression in the Wild\nbenchmark introduced by Dhall et al. further emphasised the challenge of\nrecognising expressions under natural variations in pose, lighting, and image\nquality \\cite{dhall2011static}. As larger and more challenging datasets became\navailable, FER increasingly moved towards learning features directly from\nimages rather than relying on fixed descriptors. Li and Deng identify\nFER2013 and the Emotion Recognition in the Wild (EmotiW) challenge as important\ndrivers of this transition towards deep learning \\cite{li2020deep}."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 2,
+          "report_page": ""
+        },
+        {
+          "pdf_page": 2,
+          "report_page": ""
+        },
+        {
+          "pdf_page": 4,
+          "report_page": ""
+        },
+        {
+          "pdf_page": 15,
+          "report_page": "1"
+        },
+        {
+          "pdf_page": 17,
+          "report_page": "3"
+        },
+        {
+          "pdf_page": 37,
+          "report_page": "23"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "key": "bodapati2022fernet",
+      "bibliography_report_page": "89",
+      "source_citations": [
+        {
+          "file": "contents/global/taskdescription.tex",
+          "line": 5,
+          "command": "cite",
+          "paragraph": "Facial Expression Recognition (FER) \\cite{li2020deep} is an important component of affective computing systems used in applications such as human--computer interaction, behavioral analysis, and intelligent monitoring. Recent advances in deep learning have significantly improved FER performance through large convolutional and transformer-based architectures trained on datasets collected in-the-wild conditions \\cite{bodapati2022fernet, mao2025poster}. Despite these advances, FER models are typically trained and evaluated on images of relatively good visual quality and may experience performance degradation when input images are affected by factors such as low resolution, motion blur, sensor noise, or compression artifacts. These conditions frequently occur in real-world capture and transmission scenarios, making robustness an important requirement for practical FER deployment."
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 94,
+          "command": "cite",
+          "paragraph": "FERNet is a CNN designed specifically for facial expression recognition.\nBodapati et al. built it from five convolutional blocks and removed the large\ndense layers that account for much of the size of networks such as VGG\n\\cite{bodapati2022fernet}. Batch normalisation stabilised the values passed\nbetween layers, while dropout reduced overfitting by randomly disabling part of\nthe network during training. Horizontal flipping and small rotations created\nadditional training examples. The resulting FERNet model contained 2.3 million\ntrainable parameters and achieved 69.57\\% accuracy on FER2013."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 2,
+          "report_page": ""
+        },
+        {
+          "pdf_page": 38,
+          "report_page": "24"
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "key": "mao2025poster",
+      "bibliography_report_page": "89",
+      "source_citations": [
+        {
+          "file": "contents/global/taskdescription.tex",
+          "line": 5,
+          "command": "cite",
+          "paragraph": "Facial Expression Recognition (FER) \\cite{li2020deep} is an important component of affective computing systems used in applications such as human--computer interaction, behavioral analysis, and intelligent monitoring. Recent advances in deep learning have significantly improved FER performance through large convolutional and transformer-based architectures trained on datasets collected in-the-wild conditions \\cite{bodapati2022fernet, mao2025poster}. Despite these advances, FER models are typically trained and evaluated on images of relatively good visual quality and may experience performance degradation when input images are affected by factors such as low resolution, motion blur, sensor noise, or compression artifacts. These conditions frequently occur in real-world capture and transmission scenarios, making robustness an important requirement for practical FER deployment."
+        },
+        {
+          "file": "contents/global/background.tex",
+          "line": 387,
+          "command": "cite",
+          "paragraph": "This whole-image exchange is useful for FER because an expression is rarely\ndefined by one isolated region. For example, the eyes and mouth may need to be\nconsidered together to separate fear from surprise. Attention-based FER models\nsuch as POSTER++ also combine information from different facial regions\n\\cite{mao2025poster}. ViT-B/16 is therefore a suitable high-capacity model from\nwhich to obtain class-level guidance. The literature-led rationale for using it\nas the primary teacher is stated in\nSection~\\ref{subsec:primary-pair-selection}."
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 175,
+          "command": "cite",
+          "paragraph": "Mao et al. developed POSTER++ to retain this image-and-landmark idea with less\ncomputation \\cite{mao2025poster}. Instead of making both paths guide each other,\nthe landmark path only told the image path where to look. The model also compared\nsmaller image regions and used a shallower transformer. These changes reduced\nthe model from 71.8 million to 43.7 million parameters and from 15.7 to\n8.4 GFLOPs, where one GFLOP represents approximately one billion arithmetic\noperations. Compared with POSTER, POSTER++ raised accuracy by 0.16 percentage\npoints on RAF-DB (92.05\\% to 92.21\\%), by 0.18 points on seven-class AffectNet\n(67.31\\% to 67.49\\%), and by 0.43 points on eight-class AffectNet (63.34\\% to\n63.77\\%)."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 2,
+          "report_page": ""
+        },
+        {
+          "pdf_page": 26,
+          "report_page": "12"
+        },
+        {
+          "pdf_page": 40,
+          "report_page": "26"
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "key": "mansourian2025survey",
+      "bibliography_report_page": "89",
+      "source_citations": [
+        {
+          "file": "contents/global/taskdescription.tex",
+          "line": 7,
+          "command": "cite",
+          "paragraph": "Knowledge Distillation (KD) has been widely studied as a technique for transferring knowledge from a large teacher model to a smaller student network during training \\cite{mansourian2025survey}. In FER research, KD has primarily been explored for model compression and efficiency improvement while maintaining recognition accuracy. However, its role in improving model robustness under degraded input conditions has received limited attention, as most existing FER studies focus on standard evaluation settings \\cite{li2020deep, maiden2025complex}. Consequently, it remains unclear whether the knowledge transferred from a high-capacity teacher network can help student models learn more stable and generalizable facial representations that remain effective under degraded visual conditions."
+        },
+        {
+          "file": "contents/global/abstract.tex",
+          "line": 9,
+          "command": "cite",
+          "paragraph": "Facial expression recognition (FER) classifies visible facial expressions and\nsupports applications such as human--computer interaction \\cite{li2020deep}.\nKnowledge distillation (KD) trains a compact student model using information\nfrom a larger teacher. In response-based KD, this guidance consists of the\nteacher's predicted class probabilities \\cite{mansourian2025survey}. This\nthesis examines whether such guidance improves a compact FER model's\nrobustness to image degradations that are absent from training."
+        },
+        {
+          "file": "contents/global/Chapter1.tex",
+          "line": 15,
+          "command": "cite",
+          "paragraph": "Knowledge distillation (KD) trains a compact student model with guidance from\na larger teacher model \\cite{mansourian2025survey}. This raises a question\nbeyond improving accuracy on clear images: does teacher guidance also help\nthe student when the input is degraded?"
+        },
+        {
+          "file": "contents/global/background.tex",
+          "line": 420,
+          "command": "cite",
+          "paragraph": "Ordinary classification training gives the student only the correct label. For\nan image labelled \\emph{fear}, that target says that fear is correct and all\nother classes are incorrect. A trained teacher can provide a richer answer. It\nmay assign the highest probability to fear, a smaller probability to surprise,\nand almost no probability to happiness. These smaller probabilities reveal how\nthe teacher groups the classes. KD uses this extra information as a second form\nof supervision. At each training step, the same image is given to the teacher\nand the student. The teacher produces its probability pattern, the student\nproduces its own pattern, and a distillation loss measures how far apart they\nare. Back-propagation then updates only the student: if the student assigns too\nlittle probability to surprise relative to the teacher, for example, the update\nmoves that probability upwards; if it assigns too much probability to an\nunrelated class such as happiness, the update moves it downwards. Repeating this\ncomparison teaches the student the teacher's relative view of all eight classes,\nwhile the ordinary label loss still teaches which class is correct. KD is\ncommonly used to compress a model, improve a compact model, or transfer the\nbehaviour of a large model or ensemble into a network that is easier to deploy\n\\cite{mansourian2025survey}."
+        },
+        {
+          "file": "contents/global/background.tex",
+          "line": 426,
+          "command": "cite",
+          "paragraph": "KD methods can first be grouped by \\emph{what} the teacher transfers\n\\cite{mansourian2025survey}:"
+        },
+        {
+          "file": "contents/global/background.tex",
+          "line": 453,
+          "command": "cite",
+          "paragraph": "KD methods can also be grouped by \\emph{when} the teacher is trained. In\n\\textbf{offline distillation}, the teacher is trained first and then frozen while\nthe student learns; the teacher is therefore a fixed reference throughout\nstudent training. In \\textbf{online distillation}, two or more models are\ntrained together and exchange guidance as they improve, so there is no fully\ntrained frozen teacher at the start. In \\textbf{self-distillation}, guidance\ncomes from the same model family---for example, from an earlier checkpoint, a\ndeeper part of the network, or a previous training stage\n\\cite{mansourian2025survey}. These schemes describe when knowledge is obtained\nand who supplies it; logit-, feature-, and similarity-based methods describe\nwhat information is transferred."
+        },
+        {
+          "file": "contents/global/background.tex",
+          "line": 467,
+          "command": "cite",
+          "paragraph": "Mansourian et al. describe logits as \\enquote{the most straightforward source\nfor KD} \\cite{mansourian2025survey}. This is especially practical for the\nheterogeneous architectures of the teacher and student in the primary pair.\nViT represents an image as tokens, whereas ShuffleNet represents it as CNN\nfeature maps. Their hidden tensors do not have matching shapes or meanings, so\nfeature matching would require choices about layers and trainable adapters.\nTheir final outputs do match: both are eight-number vectors ordered by the same\nFERPlus classes. Logit matching can therefore use this common output without\nchanging the student's inference architecture."
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 218,
+          "command": "cite",
+          "paragraph": "KD has two recurring purposes in FER research. The first is to transfer the\nbehaviour of a large model to a smaller model that is easier to deploy. The\nsecond is to guide a model when expression recognition is made difficult by\nclass imbalance, head pose, or facial occlusion\n\\cite{mansourian2025survey,win2025cekd,huang2023pidvit,zhang2024information}.\nThese purposes are distinct, but both use a teacher--student training process.\nThis section therefore begins with the information that KD can transfer and\nthen examines how FER studies apply that information to particular problems.\nThe following section separately reviews tests under blur, noise, and resolution\nloss. This separation is needed because robustness to a degradation included\nduring training does not establish robustness to a different, previously unseen\ndegradation at test time."
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 242,
+          "command": "cite",
+          "paragraph": "Mansourian et al. use two separate schemes to organise KD methods\n\\cite{mansourian2025survey}. The first scheme groups them by the type of\ninformation transferred. Response-based KD transfers the teacher's output\nlogits or probabilities. Logits are the raw class scores produced by a model\nbefore these scores are converted into probabilities. Feature-based KD transfers intermediate\nactivation maps from inside the network. Relation-based KD transfers\nrelationships, such as the similarity between two training examples. FER\nstudies use these types differently: CE-KD transfers output logits from class\nspecialists, PIDViT transfers expression probabilities across head poses, and\nIGKD combines feature and relation transfer for occluded faces\n\\cite{win2025cekd,huang2023pidvit,zhang2024information}."
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 257,
+          "command": "cite",
+          "paragraph": "The second scheme groups KD methods by how the teacher and student are trained.\nIn offline KD, a trained teacher is kept fixed while the student learns. In\nonline KD, the teacher and student are trained together. In self-distillation, a\nmodel learns from its own earlier or deeper representations\n\\cite{mansourian2025survey}. Several teachers can provide more\nvaried information, but their outputs must be combined and their individual\nvalue is difficult to determine. The survey also identifies two important\nlimits. First, a very large teacher can be too difficult for a small student to\nimitate. Second, feature transfer becomes harder when the two architectures\nrepresent an image in different ways. Teacher errors and biases can also pass\nto the student. These limits motivate the present thesis to evaluate a clearly\ndefined setting: one fixed ViT teacher, one compact CNN student, and\nresponse-based KD. The experiment tests whether this simple transfer is useful\ninstead of assuming that a stronger teacher must produce a stronger student."
+        },
+        {
+          "file": "contents/global/conclusion.tex",
+          "line": 92,
+          "command": "cite",
+          "paragraph": "\\item \\textbf{Other distillation methods.} Compare response-based\n    distillation with feature-based distillation, which transfers information\n    from intermediate layers, and relation-based distillation, which transfers\n    relationships such as similarities between training images\n    \\cite{mansourian2025survey}. These methods could be tested separately or\n    combined to assess whether additional teacher guidance improves robustness."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 2,
+          "report_page": ""
+        },
+        {
+          "pdf_page": 4,
+          "report_page": ""
+        },
+        {
+          "pdf_page": 15,
+          "report_page": "1"
+        },
+        {
+          "pdf_page": 27,
+          "report_page": "13"
+        },
+        {
+          "pdf_page": 27,
+          "report_page": "13"
+        },
+        {
+          "pdf_page": 27,
+          "report_page": "13"
+        },
+        {
+          "pdf_page": 28,
+          "report_page": "14"
+        },
+        {
+          "pdf_page": 41,
+          "report_page": "27"
+        },
+        {
+          "pdf_page": 41,
+          "report_page": "27"
+        },
+        {
+          "pdf_page": 41,
+          "report_page": "27"
+        },
+        {
+          "pdf_page": 102,
+          "report_page": "88"
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "key": "maiden2025complex",
+      "bibliography_report_page": "89",
+      "source_citations": [
+        {
+          "file": "contents/global/taskdescription.tex",
+          "line": 7,
+          "command": "cite",
+          "paragraph": "Knowledge Distillation (KD) has been widely studied as a technique for transferring knowledge from a large teacher model to a smaller student network during training \\cite{mansourian2025survey}. In FER research, KD has primarily been explored for model compression and efficiency improvement while maintaining recognition accuracy. However, its role in improving model robustness under degraded input conditions has received limited attention, as most existing FER studies focus on standard evaluation settings \\cite{li2020deep, maiden2025complex}. Consequently, it remains unclear whether the knowledge transferred from a high-capacity teacher network can help student models learn more stable and generalizable facial representations that remain effective under degraded visual conditions."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 2,
+          "report_page": ""
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "key": "goodfellow2013challenges",
+      "bibliography_report_page": "89",
+      "source_citations": [
+        {
+          "file": "contents/global/background.tex",
+          "line": 65,
+          "command": "cite",
+          "paragraph": "\\begin{figure}[htbp]\n    \\centering\n    \\includegraphics[width=0.94\\textwidth]{background/ferplus-class-examples.png}\n    \\caption{Examples of the eight FERPlus expression classes. Each example has\n    unanimous votes for the displayed class in the corresponding FERPlus row.\n    Source: FER2013 images \\cite{goodfellow2013challenges} with FERPlus annotations\n    \\cite{barsoum2016training}.}\n    \\label{fig:ferplus-class-examples}\n\\end{figure}"
+        },
+        {
+          "file": "contents/global/background.tex",
+          "line": 75,
+          "command": "cite",
+          "paragraph": "FER2013 consists of web-collected $48\\times48$ grayscale face images and helped\nestablish a large, low-resolution benchmark for in-the-wild FER\n\\cite{goodfellow2013challenges}. FERPlus retains the FER2013 images and split\nnames but replaces the original single labels with crowd-sourced vote\ndistributions \\cite{barsoum2016training}. The distribution records disagreement\namong annotators and permits ambiguous, unknown, or non-face images to be\nfiltered using an explicit rule."
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 86,
+          "command": "cite",
+          "paragraph": "The FER2013 challenge gave the field a difficult common benchmark. Goodfellow\net al. reported the representation-learning competition that used 35,887\nweb-collected $48\\times48$ grayscale faces from seven expression classes\n\\cite{goodfellow2013challenges}. The competition did not remove noisy labels,\nclass overlap, or poor image quality. Instead, it made these difficulties part\nof a reproducible benchmark and encouraged systems that could learn useful\nfeatures from imperfect in-the-wild data."
+        },
+        {
+          "file": "contents/global/methodology.tex",
+          "line": 230,
+          "command": "cite",
+          "paragraph": "FERPlus is built on the $48\\times48$ grayscale images and split definitions of\nFER2013, but adds crowd-sourced votes for each facial expression\n\\cite{goodfellow2013challenges,barsoum2016training}. Eight expression classes\nare used: neutral, happiness, surprise, sadness, anger, disgust, fear, and\ncontempt."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 9,
+          "report_page": "i"
+        },
+        {
+          "pdf_page": 18,
+          "report_page": "4"
+        },
+        {
+          "pdf_page": 19,
+          "report_page": "5"
+        },
+        {
+          "pdf_page": 38,
+          "report_page": "24"
+        },
+        {
+          "pdf_page": 54,
+          "report_page": "40"
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "key": "barsoum2016training",
+      "bibliography_report_page": "89",
+      "source_citations": [
+        {
+          "file": "contents/global/background.tex",
+          "line": 66,
+          "command": "cite",
+          "paragraph": "\\begin{figure}[htbp]\n    \\centering\n    \\includegraphics[width=0.94\\textwidth]{background/ferplus-class-examples.png}\n    \\caption{Examples of the eight FERPlus expression classes. Each example has\n    unanimous votes for the displayed class in the corresponding FERPlus row.\n    Source: FER2013 images \\cite{goodfellow2013challenges} with FERPlus annotations\n    \\cite{barsoum2016training}.}\n    \\label{fig:ferplus-class-examples}\n\\end{figure}"
+        },
+        {
+          "file": "contents/global/background.tex",
+          "line": 77,
+          "command": "cite",
+          "paragraph": "FER2013 consists of web-collected $48\\times48$ grayscale face images and helped\nestablish a large, low-resolution benchmark for in-the-wild FER\n\\cite{goodfellow2013challenges}. FERPlus retains the FER2013 images and split\nnames but replaces the original single labels with crowd-sourced vote\ndistributions \\cite{barsoum2016training}. The distribution records disagreement\namong annotators and permits ambiguous, unknown, or non-face images to be\nfiltered using an explicit rule."
+        },
+        {
+          "file": "contents/global/methodology.tex",
+          "line": 230,
+          "command": "cite",
+          "paragraph": "FERPlus is built on the $48\\times48$ grayscale images and split definitions of\nFER2013, but adds crowd-sourced votes for each facial expression\n\\cite{goodfellow2013challenges,barsoum2016training}. Eight expression classes\nare used: neutral, happiness, surprise, sadness, anger, disgust, fear, and\ncontempt."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 9,
+          "report_page": "i"
+        },
+        {
+          "pdf_page": 18,
+          "report_page": "4"
+        },
+        {
+          "pdf_page": 19,
+          "report_page": "5"
+        },
+        {
+          "pdf_page": 54,
+          "report_page": "40"
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "key": "dosovitskiy2021image",
+      "bibliography_report_page": "89",
+      "source_citations": [
+        {
+          "file": "contents/global/background.tex",
+          "line": 343,
+          "command": "cite",
+          "paragraph": "The Transformer was introduced by Vaswani et al. for sequence modelling in 2017\n\\cite{vaswani2017attention}. Its central idea is attention: instead of processing\nonly neighbouring elements, the model learns which parts of a sequence should\nexchange information. Dosovitskiy et al. later applied this idea directly to\nimage classification and called the model the Vision Transformer (ViT)\n\\cite{dosovitskiy2021image}. Figure~\\ref{fig:vit-architecture} shows the\narchitecture before its main operations are described below."
+        },
+        {
+          "file": "contents/global/background.tex",
+          "line": 350,
+          "command": "cite",
+          "paragraph": "\\begin{figure}[H]\n    \\centering\n    \\includegraphics[width=0.94\\textwidth]{background/vit-architecture.png}\n    \\caption{Vision Transformer model overview. Reproduced from Figure~1 of\n    Dosovitskiy et al. \\cite{dosovitskiy2021image}.}\n    \\label{fig:vit-architecture}\n\\end{figure}"
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 128,
+          "command": "cite",
+          "paragraph": "Dosovitskiy et al. introduced the Vision Transformer (ViT) as a direct\napplication of a transformer encoder to image classification\n\\cite{dosovitskiy2021image}. The image is divided into fixed-size patches, and\neach patch is converted into a numerical vector called a token. Self-attention\nthen compares every token with the other tokens, allowing a patch around the\nmouth, for example, to be related directly to patches around the eyes and\neyebrows. Their standard ViT models used $16\\times16$ patches. The main\ncontribution was to show that a transformer could classify images without using\na CNN as its primary feature-learning stage, provided that sufficient\npre-training data and computation were available."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 9,
+          "report_page": "i"
+        },
+        {
+          "pdf_page": 25,
+          "report_page": "11"
+        },
+        {
+          "pdf_page": 25,
+          "report_page": "11"
+        },
+        {
+          "pdf_page": 39,
+          "report_page": "25"
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "key": "hendrycks2019benchmarking",
+      "bibliography_report_page": "90",
+      "source_citations": [
+        {
+          "file": "contents/global/Chapter1.tex",
+          "line": 46,
+          "command": "cite",
+          "paragraph": "\\item \\textbf{A degradation-specific robustness evaluation.} Earlier\n    robustness studies commonly use broad ImageNet benchmarks such as\n    ImageNet-C and ImageNet-P. These benchmarks contain several corruption or\n    perturbation types and can summarise performance with an overall score\n    \\cite{hendrycks2019benchmarking},\n    but they are designed for ImageNet object classification rather than FER.\n    This thesis evaluates FER separately under Gaussian noise, Gaussian blur,\n    and reduced resolution, each at several strengths, and compares the\n    scratch-trained and distilled students under the same conditions. This\n    makes it clear which degradation benefits from KD and whether that benefit\n    changes as the degradation becomes stronger."
+        },
+        {
+          "file": "contents/global/background.tex",
+          "line": 565,
+          "command": "cite",
+          "paragraph": "The order of operations is important. The selected degradation is applied to the\nnative $48\\times48$ grayscale FER image. Only afterwards is the result converted\nto three channels, resized to the model's $224\\times224$ input, and normalised.\nThis means the experiment changes the information in the original face rather\nthan merely changing the final tensor size. Testing unseen corruptions separately\nfrom clean recognition follows the common-corruption evaluation principle\n\\cite{hendrycks2019benchmarking}."
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 380,
+          "command": "cite",
+          "paragraph": "Hendrycks and Dietterich created ImageNet-C by changing the 50,000 validation\nphotographs from ImageNet-1K, also called ILSVRC-2012\n\\cite{hendrycks2019benchmarking,russakovsky2015imagenet}. ImageNet-1K is an\nobject-classification dataset with 1,000 classes; it is not a face or FER\ndataset. ImageNet-C applies 15 standard corruptions to these photographs. The\nset includes Gaussian, shot, and impulse noise; defocus, glass, motion, and zoom\nblur; snow, frost, fog, and brightness changes; and contrast, elastic\ntransformation, pixelation, and JPEG compression. Each corruption has five\nstrengths, giving 75 corruption--strength conditions. Four extra corruptions\nwere supplied for additional validation: speckle noise, Gaussian blur, spatter,\nand saturation. Studies that include these extra cases evaluate 95 conditions."
+        },
+        {
+          "file": "contents/global/methodology.tex",
+          "line": 729,
+          "command": "cite",
+          "paragraph": "Each degradation is tested at four strengths to show how performance changes\nas image quality becomes worse. The levels in\nTable~\\ref{tab:degradation-schedule} were fixed before the final model\ncomparisons and were chosen for the original $48\\times48$ FERPlus images.\nTesting several strengths follows the general approach of ImageNet-C\n\\cite{hendrycks2019benchmarking}, but the exact noise, blur, and resolution\nsettings are specific to this experiment. The following paragraphs explain\neach operation, its selected values, and whether it requires repeated noisy\ncopies or only one fixed degraded copy per image."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 16,
+          "report_page": "2"
+        },
+        {
+          "pdf_page": 30,
+          "report_page": "16"
+        },
+        {
+          "pdf_page": 45,
+          "report_page": "31"
+        },
+        {
+          "pdf_page": 63,
+          "report_page": "49"
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "key": "shan2009facial",
+      "bibliography_report_page": "90",
+      "source_citations": [
+        {
+          "file": "contents/global/background.tex",
+          "line": 124,
+          "command": "cite",
+          "paragraph": "Earlier FER systems used hand-crafted features: image measurements defined\nbefore classifier training. Local Binary Patterns (LBP) describe local\nbrightness patterns, while Histograms of Oriented Gradients (HOG) summarise\nlocal edge directions \\cite{shan2009facial,dalal2005histograms}. These\nmeasurements are calculated in the same way throughout training. A separate\nclassifier learns to assign expression labels from the feature values, as in\nthe LBP-based FER system of Shan et al., which used a support vector machine\n\\cite{shan2009facial}."
+        },
+        {
+          "file": "contents/global/background.tex",
+          "line": 128,
+          "command": "cite",
+          "paragraph": "Earlier FER systems used hand-crafted features: image measurements defined\nbefore classifier training. Local Binary Patterns (LBP) describe local\nbrightness patterns, while Histograms of Oriented Gradients (HOG) summarise\nlocal edge directions \\cite{shan2009facial,dalal2005histograms}. These\nmeasurements are calculated in the same way throughout training. A separate\nclassifier learns to assign expression labels from the feature values, as in\nthe LBP-based FER system of Shan et al., which used a support vector machine\n\\cite{shan2009facial}."
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 51,
+          "command": "cite",
+          "paragraph": "Early FER systems typically detected and aligned the face, extracted\nhand-crafted features, and used a separate classifier such as a support vector\nmachine (SVM) to assign an expression label. These features followed fixed rules\ndesigned by researchers to describe facial edges and textures. Local Binary\nPatterns (LBP), for example, summarised local brightness differences. Shan et\nal. showed that LBP combined with an SVM provided an effective, low-cost FER\napproach, although accuracy decreased when training and testing used different\ndatasets \\cite{shan2009facial}. The Static Facial Expression in the Wild\nbenchmark introduced by Dhall et al. further emphasised the challenge of\nrecognising expressions under natural variations in pose, lighting, and image\nquality \\cite{dhall2011static}. As larger and more challenging datasets became\navailable, FER increasingly moved towards learning features directly from\nimages rather than relying on fixed descriptors. Li and Deng identify\nFER2013 and the Emotion Recognition in the Wild (EmotiW) challenge as important\ndrivers of this transition towards deep learning \\cite{li2020deep}."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 20,
+          "report_page": "6"
+        },
+        {
+          "pdf_page": 20,
+          "report_page": "6"
+        },
+        {
+          "pdf_page": 37,
+          "report_page": "23"
+        }
+      ]
+    },
+    {
+      "number": 11,
+      "key": "dalal2005histograms",
+      "bibliography_report_page": "90",
+      "source_citations": [
+        {
+          "file": "contents/global/background.tex",
+          "line": 124,
+          "command": "cite",
+          "paragraph": "Earlier FER systems used hand-crafted features: image measurements defined\nbefore classifier training. Local Binary Patterns (LBP) describe local\nbrightness patterns, while Histograms of Oriented Gradients (HOG) summarise\nlocal edge directions \\cite{shan2009facial,dalal2005histograms}. These\nmeasurements are calculated in the same way throughout training. A separate\nclassifier learns to assign expression labels from the feature values, as in\nthe LBP-based FER system of Shan et al., which used a support vector machine\n\\cite{shan2009facial}."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 20,
+          "report_page": "6"
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "key": "ma2018shufflenetv2",
+      "bibliography_report_page": "90",
+      "source_citations": [
+        {
+          "file": "contents/global/background.tex",
+          "line": 163,
+          "command": "cite",
+          "paragraph": "Ma et al. proposed ShuffleNetV2 for fast image recognition on resource-limited\nhardware \\cite{ma2018shufflenetv2}. They showed that arithmetic counts alone\ndo not determine speed: moving data and managing many small operations also\ntake time. ShuffleNetV2 therefore uses two branches to reuse some features\nwhile processing others. This thesis uses the x0.5 version as its student CNN;\nit has fewer feature channels than the larger versions."
+        },
+        {
+          "file": "contents/global/background.tex",
+          "line": 182,
+          "command": "cite",
+          "paragraph": "\\begin{figure}[H]\n    \\centering\n    \\includegraphics[width=0.54\\textwidth]{background/shufflenetv2-units.png}\n    \\caption[ShuffleNetV2 standard and downsampling units.]{ShuffleNetV2\n    standard unit (c) and downsampling unit (d), reproduced from Figure~3 of\n    Ma et al. \\cite{ma2018shufflenetv2}. Conv denotes convolution, DWConv\n    depthwise convolution, and Concat joining the channels from the two branches.}\n    \\label{fig:shufflenetv2-units}\n\\end{figure}"
+        },
+        {
+          "file": "contents/global/background.tex",
+          "line": 279,
+          "command": "cite",
+          "paragraph": "\\begin{figure}[H]\n    \\centering\n    \\begin{tikzpicture}[\n        font=\\small,\n        block/.style={draw, rounded corners=2pt, fill=gray!5,\n                      text width=11.7cm, align=center, inner sep=5pt},\n        stage/.style={block, fill=blue!4},\n        node distance=0.25cm\n    ]\n        \\node[block] (input) {\\textbf{Model input}\\\\\n            $224\\times224\\times3$};\n        \\node[block, below=of input] (conv1) {\\textbf{Conv1: convolution + BN + ReLU}\\\\\n            Kernel $3\\times3$, stride 2\\\\\n            $224\\times224\\times3\\;\\longrightarrow\\;112\\times112\\times24$};\n        \\node[block, below=of conv1] (pool) {\\textbf{Max pooling}\\\\\n            Kernel $3\\times3$, stride 2\\\\\n            $112\\times112\\times24\\;\\longrightarrow\\;56\\times56\\times24$};\n        \\node[stage, below=of pool] (s2) {\\textbf{Stage 2: one (d) followed by three (c) units}\\\\\n            (d): $56\\times56\\times24\\;\\longrightarrow\\;28\\times28\\times48$\\\\\n            (c) $\\times3$: $28\\times28\\times48$ remains unchanged in size};\n        \\node[stage, below=of s2] (s3) {\\textbf{Stage 3: one (d) followed by seven (c) units}\\\\\n            (d): $28\\times28\\times48\\;\\longrightarrow\\;14\\times14\\times96$\\\\\n            (c) $\\times7$: $14\\times14\\times96$ remains unchanged in size};\n        \\node[stage, below=of s3] (s4) {\\textbf{Stage 4: one (d) followed by three (c) units}\\\\\n            (d): $14\\times14\\times96\\;\\longrightarrow\\;7\\times7\\times192$\\\\\n            (c) $\\times3$: $7\\times7\\times192$ remains unchanged in size};\n        \\node[block, below=of s4] (conv5) {\\textbf{Conv5: convolution + BN + ReLU}\\\\\n            Kernel $1\\times1$, stride 1\\\\\n            $7\\times7\\times192\\;\\longrightarrow\\;7\\times7\\times1{,}024$};\n        \\node[block, below=of conv5] (avg) {\\textbf{Global average pooling}\\\\\n            Average over each complete $7\\times7$ feature map\\\\\n            $7\\times7\\times1{,}024\\;\\longrightarrow\\;1\\times1\\times1{,}024$};\n        \\node[block, below=of avg] (fc) {\\textbf{Fully connected classifier}\\\\\n            1,024 pooled values $\\longrightarrow$ 8 FERPlus class scores};\n        \\foreach \\a/\\b in {input/conv1,conv1/pool,pool/s2,s2/s3,s3/s4,s4/conv5,conv5/avg,avg/fc}\n            \\draw[->, thick] (\\a) -- (\\b);\n    \\end{tikzpicture}\n    \\caption[Top-down architecture of the ShuffleNetV2 x0.5 student.]{Top-down data flow through the implemented ShuffleNetV2 x0.5\n    student, adapted from Table~5 of Ma et al. \\cite{ma2018shufflenetv2}.\n    Each stage uses the $1\\times1$ and $3\\times3$ depthwise convolutions shown\n    in Figure~\\ref{fig:shufflenetv2-units}. All $1\\times1$ convolutions use\n    stride 1; the $3\\times3$ depthwise convolutions use stride 1 in (c) and\n    stride 2 in (d). Dimensions are height $\\times$ width $\\times$ channels.}\n    \\label{fig:shufflenetv2-overview}\n\\end{figure}"
+        },
+        {
+          "file": "contents/global/background.tex",
+          "line": 313,
+          "command": "cite",
+          "paragraph": "\\begin{table}[H]\n    \\centering\n    \\caption[Layer settings of the ShuffleNetV2 x0.5 student.]{Structure of the implemented ShuffleNetV2 x0.5 student, adapted\n    from Table~5 of Ma et al. \\cite{ma2018shufflenetv2}. The final ImageNet\n    classifier is replaced by the eight-class FERPlus head.}\n    \\label{tab:shufflenetv2-architecture}\n    \\small\n    \\resizebox{\\textwidth}{!}{\n    \\begin{tabular}{llllr}\n        \\toprule\n        Part & Main operation & Output size & Channels & Units \\\\\n        \\midrule\n        Conv1 & $3\\times3$ conv. + BN + ReLU, stride 2 & $112\\times112$ & 24 & 1 \\\\\n        MaxPool & $3\\times3$ max pool, stride 2 & $56\\times56$ & 24 & 1 \\\\\n        Stage 2 & 1 downsampling (d) + 3 standard (c) & $28\\times28$ & 48 & 4 \\\\\n        Stage 3 & 1 downsampling (d) + 7 standard (c) & $14\\times14$ & 96 & 8 \\\\\n        Stage 4 & 1 downsampling (d) + 3 standard (c) & $7\\times7$ & 192 & 4 \\\\\n        Conv5 & $1\\times1$ conv. + BN + ReLU, stride 1 & $7\\times7$ & 1,024 & 1 \\\\\n        GlobalPool & Average over the complete $7\\times7$ map & $1\\times1$ & 1,024 & 1 \\\\\n        Classifier & Fully connected, 1,024 inputs to 8 outputs & 8 scores & -- & 1 \\\\\n        \\bottomrule\n    \\end{tabular}\n    }\n\\end{table}"
+        },
+        {
+          "file": "contents/global/methodology.tex",
+          "line": 169,
+          "command": "cite",
+          "paragraph": "ShuffleNetV2 was also designed to reduce the time spent moving data through\nmemory and to avoid many small operations that can slow down practical hardware\n\\cite{ma2018shufflenetv2}. Its small size and economical operations make it a\nsuitable student for an edge-oriented study. It also creates a strict test: can\na truly constrained model learn useful guidance from ViT? The\nexact speed and memory use will still depend on the final device and the\nsoftware used to run the model."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 20,
+          "report_page": "6"
+        },
+        {
+          "pdf_page": 21,
+          "report_page": "7"
+        },
+        {
+          "pdf_page": 23,
+          "report_page": "9"
+        },
+        {
+          "pdf_page": 24,
+          "report_page": "10"
+        },
+        {
+          "pdf_page": 53,
+          "report_page": "39"
+        }
+      ]
+    },
+    {
+      "number": 13,
+      "key": "vaswani2017attention",
+      "bibliography_report_page": "90",
+      "source_citations": [
+        {
+          "file": "contents/global/background.tex",
+          "line": 339,
+          "command": "cite",
+          "paragraph": "The Transformer was introduced by Vaswani et al. for sequence modelling in 2017\n\\cite{vaswani2017attention}. Its central idea is attention: instead of processing\nonly neighbouring elements, the model learns which parts of a sequence should\nexchange information. Dosovitskiy et al. later applied this idea directly to\nimage classification and called the model the Vision Transformer (ViT)\n\\cite{dosovitskiy2021image}. Figure~\\ref{fig:vit-architecture} shows the\narchitecture before its main operations are described below."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 24,
+          "report_page": "10"
+        }
+      ]
+    },
+    {
+      "number": 14,
+      "key": "bucilua2006model",
+      "bibliography_report_page": "90",
+      "source_citations": [
+        {
+          "file": "contents/global/background.tex",
+          "line": 398,
+          "command": "cite",
+          "paragraph": "The idea behind knowledge distillation (KD) is to let a smaller model learn from\na model that has already learned the task well. Earlier model-compression work\nshowed that the behaviour of a large model could be transferred to a smaller one\n\\cite{bucilua2006model}. Hinton et al. later established the widely used KD\nmethod and teacher--student terminology \\cite{hinton2015distilling}. In this\nsetting, the larger or stronger model is called the teacher, and the compact\nmodel that will ultimately be used is called the student."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 26,
+          "report_page": "12"
+        }
+      ]
+    },
+    {
+      "number": 15,
+      "key": "hinton2015distilling",
+      "bibliography_report_page": "90",
+      "source_citations": [
+        {
+          "file": "contents/global/background.tex",
+          "line": 399,
+          "command": "cite",
+          "paragraph": "The idea behind knowledge distillation (KD) is to let a smaller model learn from\na model that has already learned the task well. Earlier model-compression work\nshowed that the behaviour of a large model could be transferred to a smaller one\n\\cite{bucilua2006model}. Hinton et al. later established the widely used KD\nmethod and teacher--student terminology \\cite{hinton2015distilling}. In this\nsetting, the larger or stronger model is called the teacher, and the compact\nmodel that will ultimately be used is called the student."
+        },
+        {
+          "file": "contents/global/background.tex",
+          "line": 543,
+          "command": "cite",
+          "paragraph": "The parameter $\\alpha$ decides how much weight is given to the hard-label\ncross-entropy, while $1-\\alpha$ gives the weight of the teacher signal. A larger\n$\\alpha$ makes training rely more on the dataset label; a smaller $\\alpha$\nmakes it follow the teacher more strongly. Dividing logits by $T$ also changes\nthe size of the gradients, so the KL term is multiplied by $T^2$ to keep its\ntraining influence on a comparable scale \\cite{hinton2015distilling}. This\nsection introduces the loss formulation; Section~\\ref{subsec:distillation-scheme}\ndescribes its implementation for the ViT--ShuffleNet pair, followed by the\nevaluated temperatures and loss weights in Section~\\ref{subsec:kd-settings}."
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 231,
+          "command": "cite",
+          "paragraph": "Hinton et al. established the form of KD used most widely in neural networks\n\\cite{hinton2015distilling}. A teacher produces a score for every class. A\ntemperature value softens these scores into probabilities, so the student sees\nnot only the most likely class but also the teacher's view of the alternatives.\nFor example, a fear image may receive a high probability for fear and a smaller\nprobability for surprise. That second value tells the student which expressions\nthe teacher considers visually related. Standard offline logit-based KD trains\nthe teacher first, keeps its parameters fixed, and then trains the student using\na weighted combination of the true labels and these softened teacher outputs.\nThis is the transfer mechanism evaluated in the present thesis."
+        },
+        {
+          "file": "contents/global/results.tex",
+          "line": 1058,
+          "command": "cite",
+          "paragraph": "A possible explanation lies in how the students were trained. In scratch\ntraining, the weights are updated using the correct expression labels.\nIn KD training, the updates also depend on the teacher's class probabilities\n\\cite{hinton2015distilling}. This additional objective changes the gradients,\nthe signals used to adjust the weights in the convolutional layers and the\nclassifier. The two training methods can therefore produce filters that\nrespond differently to the same image, even though the model architecture\nis unchanged. Teacher guidance acts on the output scores, however; it does\nnot explicitly tell the student which facial regions to use. The heatmaps\nare consistent with different learned responses, but do not reveal which\nweight changes produced them."
+        },
+        {
+          "file": "contents/global/conclusion.tex",
+          "line": 97,
+          "command": "cite",
+          "paragraph": "\\item \\textbf{Internal responses across degradations.} Teacher guidance\n    changes the gradients, the signals used to update the student's weights\n    \\cite{hinton2015distilling}. To investigate how this affects recognition,\n    compare the students' feature maps, which show responses to learned image\n    patterns, under noise, blur, and reduced resolution. Use the same images\n    and degradation strengths across models, extend the analysis to more\n    images and training seeds, and test how the identified patterns affect\n    class scores. This would move beyond measuring performance differences\n    towards explaining how the training procedures produce them.\n\\end{itemize}"
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 26,
+          "report_page": "12"
+        },
+        {
+          "pdf_page": 29,
+          "report_page": "15"
+        },
+        {
+          "pdf_page": 41,
+          "report_page": "27"
+        },
+        {
+          "pdf_page": 98,
+          "report_page": "84"
+        },
+        {
+          "pdf_page": 102,
+          "report_page": "88"
+        }
+      ]
+    },
+    {
+      "number": 16,
+      "key": "dhall2011static",
+      "bibliography_report_page": "90",
+      "source_citations": [
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 54,
+          "command": "cite",
+          "paragraph": "Early FER systems typically detected and aligned the face, extracted\nhand-crafted features, and used a separate classifier such as a support vector\nmachine (SVM) to assign an expression label. These features followed fixed rules\ndesigned by researchers to describe facial edges and textures. Local Binary\nPatterns (LBP), for example, summarised local brightness differences. Shan et\nal. showed that LBP combined with an SVM provided an effective, low-cost FER\napproach, although accuracy decreased when training and testing used different\ndatasets \\cite{shan2009facial}. The Static Facial Expression in the Wild\nbenchmark introduced by Dhall et al. further emphasised the challenge of\nrecognising expressions under natural variations in pose, lighting, and image\nquality \\cite{dhall2011static}. As larger and more challenging datasets became\navailable, FER increasingly moved towards learning features directly from\nimages rather than relying on fixed descriptors. Li and Deng identify\nFER2013 and the Emotion Recognition in the Wild (EmotiW) challenge as important\ndrivers of this transition towards deep learning \\cite{li2020deep}."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 37,
+          "report_page": "23"
+        }
+      ]
+    },
+    {
+      "number": 17,
+      "key": "krizhevsky2012imagenet",
+      "bibliography_report_page": "90",
+      "source_citations": [
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 65,
+          "command": "cite",
+          "paragraph": "The success of AlexNet on large-scale image classification showed that a deep\nCNN could learn increasingly abstract features directly from pixels\n\\cite{krizhevsky2012imagenet}. AlexNet was not an FER model, but it strongly\ninfluenced the field by replacing a fixed hand-designed descriptor with trainable\nconvolutional layers. FER researchers could now adapt a network so that its\nfilters responded to expression-relevant patterns instead of a descriptor\nselected in advance."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 37,
+          "report_page": "23"
+        }
+      ]
+    },
+    {
+      "number": 18,
+      "key": "simonyan2015very",
+      "bibliography_report_page": "91",
+      "source_citations": [
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 72,
+          "command": "cite",
+          "paragraph": "The Visual Geometry Group (VGG) networks extended this direction\n\\cite{simonyan2015very}. VGG-16 is a CNN with 13 convolutional layers followed\nby three fully connected layers, giving 16 layers with trainable weights. It\nrepeatedly applies small $3\\times3$ filters. Stacking these filters allows later\nlayers to respond to patterns spread over a wider part of the image while\nkeeping the architecture regular and easy to reproduce. VGG models became\nwidely reusable starting points because their learned filters could be adapted\nto new tasks, including face and expression recognition. Their large fully\nconnected layers also made the cost of deep CNNs clear: VGG-16 contains about\n138 million parameters in its original form, which is unsuitable for many\nmobile or edge devices."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 37,
+          "report_page": "23"
+        }
+      ]
+    },
+    {
+      "number": 19,
+      "key": "xue2021transfer",
+      "bibliography_report_page": "91",
+      "source_citations": [
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 117,
+          "command": "cite",
+          "paragraph": "CNN filters learn local patterns efficiently, and deeper layers gradually\ncombine information over a wider area. FER nevertheless requires some patterns\nto be interpreted together. A mouth region alone can be ambiguous because a\nsimilar opening or curvature can occur in more than one expression. Xue et al.\nshowed this problem with surprise and anger: attention to the mouth alone did\nnot separate the expressions reliably, whereas information from the eyes and\nthe region between the eyebrows provided the missing distinction\n\\cite{xue2021transfer}. Global relation modelling means jointly evaluating such\nspatially separated features. It allows the model to decide whether a mouth\npattern agrees with the accompanying eye and eyebrow patterns instead of\nclassifying each region in isolation. This requirement prepared the ground for\ntransformers, which model relationships between image regions directly."
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 154,
+          "command": "cite",
+          "paragraph": "Xue et al. proposed TransFER to help an FER model use relationships across the\nwhole face rather than relying on one strong local cue \\cite{xue2021transfer}.\nThe model combined an IR-50 CNN with a transformer. The CNN located useful\nfacial regions, and the transformer compared information from those regions.\nDuring training, the regions receiving the strongest attention were sometimes\nsuppressed. This encouraged the model to use supporting information from other\nparts of the face instead of depending on only one prominent region.\nTransFER reported 90.91\\% accuracy on RAF-DB, 66.23\\% on AffectNet, and 90.83\\%\non FERPlus."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 38,
+          "report_page": "24"
+        },
+        {
+          "pdf_page": 39,
+          "report_page": "25"
+        }
+      ]
+    },
+    {
+      "number": 20,
+      "key": "touvron2021training",
+      "bibliography_report_page": "91",
+      "source_citations": [
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 139,
+          "command": "cite",
+          "paragraph": "DeiT extended the original ViT by showing that a transformer could be trained\neffectively on ImageNet-1K without a much larger private dataset\n\\cite{touvron2021training}. Touvron et al. introduced three sizes: DeiT-Ti with\n5 million parameters, DeiT-S with 22 million, and DeiT-B with 86 million. The\nmodels were trained with strong data augmentation and regularisation, which\nhelped them learn from the available images without memorising the training\nset. On ImageNet-1K, DeiT-B achieved 81.8\\% top-1 accuracy at\n$224\\times224$ pixels and 83.1\\% at $384\\times384$ pixels."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 39,
+          "report_page": "25"
+        }
+      ]
+    },
+    {
+      "number": 21,
+      "key": "zheng2023poster",
+      "bibliography_report_page": "91",
+      "source_citations": [
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 165,
+          "command": "cite",
+          "paragraph": "Zheng et al. proposed POSTER to address three FER problems: similar-looking\nexpressions, variation between people, and changes in face scale\n\\cite{zheng2023poster}. POSTER combined a CNN image backbone, a facial-landmark\ndetector, and a transformer. It used two streams, which simply means two\nseparate processing paths. One path represented facial appearance from the\nimage; the other represented the positions of the eyes, eyebrows, nose, and\nmouth. The two paths guided each other's attention at several image scales\nbefore their information was combined for classification. POSTER reported\n92.05\\% accuracy on RAF-DB, 91.62\\% on FERPlus, 67.31\\% on seven-class AffectNet,\nand 63.34\\% on eight-class AffectNet."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 39,
+          "report_page": "25"
+        }
+      ]
+    },
+    {
+      "number": 22,
+      "key": "jin2025mamba",
+      "bibliography_report_page": "91",
+      "source_citations": [
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 203,
+          "command": "cite",
+          "paragraph": "Mamba-based state-space models are an emerging direction in FER, aiming to\ncombine information across facial regions with lower computational cost than\nconventional self-attention. They carry a compact internal summary from one\nregion to the next, allowing later regions to use earlier information. Jin et\nal. combined CNN feature extraction, Mamba, and knowledge distillation in a\ncompact model for emotion recognition on embedded devices \\cite{jin2025mamba}.\nGao et al.'s FERMam similarly combined convolutional features, Mamba-based\nmodelling, facial landmarks, and information at multiple image scales\n\\cite{gao2026fermam}. These studies illustrate the continuing search for\nefficient models that capture relationships across the face. State-space models \nare not evaluated in this thesis, they are only included\nhere for historical context."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 40,
+          "report_page": "26"
+        }
+      ]
+    },
+    {
+      "number": 23,
+      "key": "gao2026fermam",
+      "bibliography_report_page": "91",
+      "source_citations": [
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 206,
+          "command": "cite",
+          "paragraph": "Mamba-based state-space models are an emerging direction in FER, aiming to\ncombine information across facial regions with lower computational cost than\nconventional self-attention. They carry a compact internal summary from one\nregion to the next, allowing later regions to use earlier information. Jin et\nal. combined CNN feature extraction, Mamba, and knowledge distillation in a\ncompact model for emotion recognition on embedded devices \\cite{jin2025mamba}.\nGao et al.'s FERMam similarly combined convolutional features, Mamba-based\nmodelling, facial landmarks, and information at multiple image scales\n\\cite{gao2026fermam}. These studies illustrate the continuing search for\nefficient models that capture relationships across the face. State-space models \nare not evaluated in this thesis, they are only included\nhere for historical context."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 40,
+          "report_page": "26"
+        }
+      ]
+    },
+    {
+      "number": 24,
+      "key": "win2025cekd",
+      "bibliography_report_page": "91",
+      "source_citations": [
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 218,
+          "command": "cite",
+          "paragraph": "KD has two recurring purposes in FER research. The first is to transfer the\nbehaviour of a large model to a smaller model that is easier to deploy. The\nsecond is to guide a model when expression recognition is made difficult by\nclass imbalance, head pose, or facial occlusion\n\\cite{mansourian2025survey,win2025cekd,huang2023pidvit,zhang2024information}.\nThese purposes are distinct, but both use a teacher--student training process.\nThis section therefore begins with the information that KD can transfer and\nthen examines how FER studies apply that information to particular problems.\nThe following section separately reviews tests under blur, noise, and resolution\nloss. This separation is needed because robustness to a degradation included\nduring training does not establish robustness to a different, previously unseen\ndegradation at test time."
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 251,
+          "command": "cite",
+          "paragraph": "Mansourian et al. use two separate schemes to organise KD methods\n\\cite{mansourian2025survey}. The first scheme groups them by the type of\ninformation transferred. Response-based KD transfers the teacher's output\nlogits or probabilities. Logits are the raw class scores produced by a model\nbefore these scores are converted into probabilities. Feature-based KD transfers intermediate\nactivation maps from inside the network. Relation-based KD transfers\nrelationships, such as the similarity between two training examples. FER\nstudies use these types differently: CE-KD transfers output logits from class\nspecialists, PIDViT transfers expression probabilities across head poses, and\nIGKD combines feature and relation transfer for occluded faces\n\\cite{win2025cekd,huang2023pidvit,zhang2024information}."
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 273,
+          "command": "cite",
+          "paragraph": "Win et al. developed Class-Wise Expert-Based Knowledge Distillation (CE-KD) to\nimprove under-represented expression classes in imbalanced FER datasets\n\\cite{win2025cekd}. An under-represented class has fewer training examples than\nthe common classes. CE-KD evaluated several pretrained candidate teacher models\nfor each expression and selected the model that recognised that expression most\naccurately. A small CNN student then learned from the true labels and from the\noutput scores of these class-specific teachers. The method therefore addressed\nimbalance by giving each expression its own teacher instead of using one teacher\nselected only by its overall accuracy."
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 547,
+          "command": "cite",
+          "paragraph": "Earlier work covers two related questions: whether teacher guidance can improve\na smaller FER model, and how CNNs and transformers respond when image quality\ndeteriorates. FER studies have extended KD from model compression to class\nimbalance, pose variation, and partial facial occlusion\n\\cite{win2025cekd,huang2023pidvit,georgescu2021teacherstudent,zhang2024information}.\nThey do not establish whether KD also helps when noise, blur, or reduced\nresolution is introduced only after training."
+        },
+        {
+          "file": "contents/global/results.tex",
+          "line": 79,
+          "command": "cite",
+          "paragraph": "The combination of higher overall accuracy and poorer results for some rare\nemotions has also been discussed in FER distillation research. Win et al.\nstate that ``traditional KD tends to favor majority classes in\nimbalanced FER datasets'' \\cite{win2025cekd}. Their class-wise FERPlus results\nalso include classes that become worse after distillation even when the overall\nscore increases. The same caution is relevant here: the primary KD student\noften gains accuracy, while its macro F1 and some rare-class scores decline."
+        },
+        {
+          "file": "contents/global/conclusion.tex",
+          "line": 42,
+          "command": "cite",
+          "paragraph": "\\item \\textbf{Rare-expression evaluation.} The test set contains only 18\n    disgust and 16 contempt images, so a few predictions can substantially\n    change their scores. Uneven gains across emotions have also been reported\n    in FER distillation experiments by Win et al.\\ \\cite{win2025cekd}; teacher\n    guidance does not ensure equal improvement across classes."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 41,
+          "report_page": "27"
+        },
+        {
+          "pdf_page": 41,
+          "report_page": "27"
+        },
+        {
+          "pdf_page": 42,
+          "report_page": "28"
+        },
+        {
+          "pdf_page": 49,
+          "report_page": "35"
+        },
+        {
+          "pdf_page": 71,
+          "report_page": "57"
+        },
+        {
+          "pdf_page": 101,
+          "report_page": "87"
+        }
+      ]
+    },
+    {
+      "number": 25,
+      "key": "huang2023pidvit",
+      "bibliography_report_page": "91",
+      "source_citations": [
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 218,
+          "command": "cite",
+          "paragraph": "KD has two recurring purposes in FER research. The first is to transfer the\nbehaviour of a large model to a smaller model that is easier to deploy. The\nsecond is to guide a model when expression recognition is made difficult by\nclass imbalance, head pose, or facial occlusion\n\\cite{mansourian2025survey,win2025cekd,huang2023pidvit,zhang2024information}.\nThese purposes are distinct, but both use a teacher--student training process.\nThis section therefore begins with the information that KD can transfer and\nthen examines how FER studies apply that information to particular problems.\nThe following section separately reviews tests under blur, noise, and resolution\nloss. This separation is needed because robustness to a degradation included\nduring training does not establish robustness to a different, previously unseen\ndegradation at test time."
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 251,
+          "command": "cite",
+          "paragraph": "Mansourian et al. use two separate schemes to organise KD methods\n\\cite{mansourian2025survey}. The first scheme groups them by the type of\ninformation transferred. Response-based KD transfers the teacher's output\nlogits or probabilities. Logits are the raw class scores produced by a model\nbefore these scores are converted into probabilities. Feature-based KD transfers intermediate\nactivation maps from inside the network. Relation-based KD transfers\nrelationships, such as the similarity between two training examples. FER\nstudies use these types differently: CE-KD transfers output logits from class\nspecialists, PIDViT transfers expression probabilities across head poses, and\nIGKD combines feature and relation transfer for occluded faces\n\\cite{win2025cekd,huang2023pidvit,zhang2024information}."
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 299,
+          "command": "cite",
+          "paragraph": "KD has also been studied for FER under pose variation and partial facial\nocclusion. Huang et al.'s Pose-Invariant Distilled Vision Transformer (PIDViT)\nused guidance from a frontal-face CNN teacher to train a ViT student on faces\nat different head angles \\cite{huang2023pidvit}. The complete system achieved\n87.47\\% accuracy on Occlusion-RAF-DB, although the study did not isolate the\ncontribution of KD from its other training stages. For fixed upper-face\nocclusion, Georgescu and Ionescu combined the representations of two VGG-face\nstudents guided by a full-face teacher, achieving 82.75\\% accuracy on FER+\nwhen the upper 50\\% of each face was hidden\n\\cite{georgescu2021teacherstudent}. Zhang et al.'s Information Gap-based\nKnowledge Distillation (IGKD) used a full-face teacher to guide a student\ntrained with complete and masked faces \\cite{zhang2024information}. Its\nResNet-18 student achieved 87.19\\% accuracy on Occlusion-RAF-DB, compared with\n84.06\\% for the paper's ResNet-18 baseline. These studies are included to\ncomplete the broader research landscape of KD in FER. Their pose- and\nocclusion-focused training differs from the clean-image training and test-time\nnoise, blur, and reduced resolution examined in this thesis."
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 547,
+          "command": "cite",
+          "paragraph": "Earlier work covers two related questions: whether teacher guidance can improve\na smaller FER model, and how CNNs and transformers respond when image quality\ndeteriorates. FER studies have extended KD from model compression to class\nimbalance, pose variation, and partial facial occlusion\n\\cite{win2025cekd,huang2023pidvit,georgescu2021teacherstudent,zhang2024information}.\nThey do not establish whether KD also helps when noise, blur, or reduced\nresolution is introduced only after training."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 41,
+          "report_page": "27"
+        },
+        {
+          "pdf_page": 41,
+          "report_page": "27"
+        },
+        {
+          "pdf_page": 43,
+          "report_page": "29"
+        },
+        {
+          "pdf_page": 49,
+          "report_page": "35"
+        }
+      ]
+    },
+    {
+      "number": 26,
+      "key": "zhang2024information",
+      "bibliography_report_page": "91",
+      "source_citations": [
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 218,
+          "command": "cite",
+          "paragraph": "KD has two recurring purposes in FER research. The first is to transfer the\nbehaviour of a large model to a smaller model that is easier to deploy. The\nsecond is to guide a model when expression recognition is made difficult by\nclass imbalance, head pose, or facial occlusion\n\\cite{mansourian2025survey,win2025cekd,huang2023pidvit,zhang2024information}.\nThese purposes are distinct, but both use a teacher--student training process.\nThis section therefore begins with the information that KD can transfer and\nthen examines how FER studies apply that information to particular problems.\nThe following section separately reviews tests under blur, noise, and resolution\nloss. This separation is needed because robustness to a degradation included\nduring training does not establish robustness to a different, previously unseen\ndegradation at test time."
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 251,
+          "command": "cite",
+          "paragraph": "Mansourian et al. use two separate schemes to organise KD methods\n\\cite{mansourian2025survey}. The first scheme groups them by the type of\ninformation transferred. Response-based KD transfers the teacher's output\nlogits or probabilities. Logits are the raw class scores produced by a model\nbefore these scores are converted into probabilities. Feature-based KD transfers intermediate\nactivation maps from inside the network. Relation-based KD transfers\nrelationships, such as the similarity between two training examples. FER\nstudies use these types differently: CE-KD transfers output logits from class\nspecialists, PIDViT transfers expression probabilities across head poses, and\nIGKD combines feature and relation transfer for occluded faces\n\\cite{win2025cekd,huang2023pidvit,zhang2024information}."
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 307,
+          "command": "cite",
+          "paragraph": "KD has also been studied for FER under pose variation and partial facial\nocclusion. Huang et al.'s Pose-Invariant Distilled Vision Transformer (PIDViT)\nused guidance from a frontal-face CNN teacher to train a ViT student on faces\nat different head angles \\cite{huang2023pidvit}. The complete system achieved\n87.47\\% accuracy on Occlusion-RAF-DB, although the study did not isolate the\ncontribution of KD from its other training stages. For fixed upper-face\nocclusion, Georgescu and Ionescu combined the representations of two VGG-face\nstudents guided by a full-face teacher, achieving 82.75\\% accuracy on FER+\nwhen the upper 50\\% of each face was hidden\n\\cite{georgescu2021teacherstudent}. Zhang et al.'s Information Gap-based\nKnowledge Distillation (IGKD) used a full-face teacher to guide a student\ntrained with complete and masked faces \\cite{zhang2024information}. Its\nResNet-18 student achieved 87.19\\% accuracy on Occlusion-RAF-DB, compared with\n84.06\\% for the paper's ResNet-18 baseline. These studies are included to\ncomplete the broader research landscape of KD in FER. Their pose- and\nocclusion-focused training differs from the clean-image training and test-time\nnoise, blur, and reduced resolution examined in this thesis."
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 547,
+          "command": "cite",
+          "paragraph": "Earlier work covers two related questions: whether teacher guidance can improve\na smaller FER model, and how CNNs and transformers respond when image quality\ndeteriorates. FER studies have extended KD from model compression to class\nimbalance, pose variation, and partial facial occlusion\n\\cite{win2025cekd,huang2023pidvit,georgescu2021teacherstudent,zhang2024information}.\nThey do not establish whether KD also helps when noise, blur, or reduced\nresolution is introduced only after training."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 41,
+          "report_page": "27"
+        },
+        {
+          "pdf_page": 41,
+          "report_page": "27"
+        },
+        {
+          "pdf_page": 43,
+          "report_page": "29"
+        },
+        {
+          "pdf_page": 49,
+          "report_page": "35"
+        }
+      ]
+    },
+    {
+      "number": 27,
+      "key": "georgescu2021teacherstudent",
+      "bibliography_report_page": "92",
+      "source_citations": [
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 305,
+          "command": "cite",
+          "paragraph": "KD has also been studied for FER under pose variation and partial facial\nocclusion. Huang et al.'s Pose-Invariant Distilled Vision Transformer (PIDViT)\nused guidance from a frontal-face CNN teacher to train a ViT student on faces\nat different head angles \\cite{huang2023pidvit}. The complete system achieved\n87.47\\% accuracy on Occlusion-RAF-DB, although the study did not isolate the\ncontribution of KD from its other training stages. For fixed upper-face\nocclusion, Georgescu and Ionescu combined the representations of two VGG-face\nstudents guided by a full-face teacher, achieving 82.75\\% accuracy on FER+\nwhen the upper 50\\% of each face was hidden\n\\cite{georgescu2021teacherstudent}. Zhang et al.'s Information Gap-based\nKnowledge Distillation (IGKD) used a full-face teacher to guide a student\ntrained with complete and masked faces \\cite{zhang2024information}. Its\nResNet-18 student achieved 87.19\\% accuracy on Occlusion-RAF-DB, compared with\n84.06\\% for the paper's ResNet-18 baseline. These studies are included to\ncomplete the broader research landscape of KD in FER. Their pose- and\nocclusion-focused training differs from the clean-image training and test-time\nnoise, blur, and reduced resolution examined in this thesis."
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 547,
+          "command": "cite",
+          "paragraph": "Earlier work covers two related questions: whether teacher guidance can improve\na smaller FER model, and how CNNs and transformers respond when image quality\ndeteriorates. FER studies have extended KD from model compression to class\nimbalance, pose variation, and partial facial occlusion\n\\cite{win2025cekd,huang2023pidvit,georgescu2021teacherstudent,zhang2024information}.\nThey do not establish whether KD also helps when noise, blur, or reduced\nresolution is introduced only after training."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 43,
+          "report_page": "29"
+        },
+        {
+          "pdf_page": 49,
+          "report_page": "35"
+        }
+      ]
+    },
+    {
+      "number": 28,
+      "key": "dodge2016imagequality",
+      "bibliography_report_page": "92",
+      "source_citations": [
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 335,
+          "command": "cite",
+          "paragraph": "Dodge and Karam provide an early example of degradation-specific evaluation\n\\cite{dodge2016imagequality}. They tested four ImageNet-pretrained CNNs: an\nAlexNet-based Caffe model, VGG-CNN-S, VGG16, and GoogLeNet. Each degradation was\napplied separately to 10,000 ImageNet validation images. All four networks were\nsensitive to Gaussian blur and additive Gaussian noise, with accuracy declining\nas these degradations became stronger. This was an object-classification study,\nnot an FER or knowledge-distillation experiment. To examine changes inside the\nnetwork, the authors compared VGG16 feature maps, which show where learned\nfilters respond, for one cat image. Figure~\\ref{fig:dodge-vgg16-responses} shows\nthese responses in the first and last convolutional layers."
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 352,
+          "command": "cite",
+          "paragraph": "\\begin{figure}[H]\n    \\centering\n    \\includegraphics[width=\\textwidth]{literature/dodge_karam_2016_figure4.png}\n    \\caption[VGG16 feature maps under Gaussian blur and noise]{VGG16 feature\n    maps for a clean image and its blurred and noisy versions. The upper row\n    shows the first convolutional layer (conv1-1), and the lower row shows the\n    last convolutional layer (conv5-3). Reproduced from Dodge and Karam (2016),\n    Figure~4 \\cite{dodge2016imagequality}.}\n    \\label{fig:dodge-vgg16-responses}\n\\end{figure}"
+        },
+        {
+          "file": "contents/global/results.tex",
+          "line": 1069,
+          "command": "cite",
+          "paragraph": "Related evidence comes from Dodge and Karam's analysis in\nSection~\\ref{sec:review-degraded-fer}\n(Figure~\\ref{fig:dodge-vgg16-responses}) \\cite{dodge2016imagequality}.\nIn their VGG16 example, noise visibly altered many first-layer responses,\nwhereas blur changed early responses relatively little but produced\nsubstantial changes in the last convolutional layer. Unlike our Grad-CAM\nmaps, their visualisations show individual feature maps. These illustrate\nhow noise and blur can affect internal responses differently. However, they\nstudied object classification without KD, so their findings do not establish\nwhy the distilled ShuffleNet retained an accuracy advantage under blur but\nlost it under strong noise."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 43,
+          "report_page": "29"
+        },
+        {
+          "pdf_page": 44,
+          "report_page": "30"
+        },
+        {
+          "pdf_page": 98,
+          "report_page": "84"
+        }
+      ]
+    },
+    {
+      "number": 29,
+      "key": "russakovsky2015imagenet",
+      "bibliography_report_page": "92",
+      "source_citations": [
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 380,
+          "command": "cite",
+          "paragraph": "Hendrycks and Dietterich created ImageNet-C by changing the 50,000 validation\nphotographs from ImageNet-1K, also called ILSVRC-2012\n\\cite{hendrycks2019benchmarking,russakovsky2015imagenet}. ImageNet-1K is an\nobject-classification dataset with 1,000 classes; it is not a face or FER\ndataset. ImageNet-C applies 15 standard corruptions to these photographs. The\nset includes Gaussian, shot, and impulse noise; defocus, glass, motion, and zoom\nblur; snow, frost, fog, and brightness changes; and contrast, elastic\ntransformation, pixelation, and JPEG compression. Each corruption has five\nstrengths, giving 75 corruption--strength conditions. Four extra corruptions\nwere supplied for additional validation: speckle noise, Gaussian blur, spatter,\nand saturation. Studies that include these extra cases evaluate 95 conditions."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 45,
+          "report_page": "31"
+        }
+      ]
+    },
+    {
+      "number": 30,
+      "key": "paul2022vision",
+      "bibliography_report_page": "92",
+      "source_citations": [
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 392,
+          "command": "cite",
+          "paragraph": "Paul and Chen asked whether Vision Transformers remain reliable when a clean\ntest image is replaced by a damaged or otherwise unusual image\n\\cite{paul2022vision}. They compared several Vision Transformers with a standard\nResNet-50 and with Big Transfer (BiT) models. A BiT model is a ResNet-based CNN\nthat was first trained on a large image dataset. For example, BiT-m R101x3 is a\n101-layer ResNet-style CNN whose channels are three times wider than the\nstandard version. The models were tested on six ImageNet robustness benchmarks,\nincluding ImageNet-C."
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 474,
+          "command": "cite",
+          "paragraph": "The ImageNet-C studies introduced above also tested four standard blur types:\ndefocus, glass, motion, and zoom blur. The extra corruption set also included\nGaussian blur. Paul and Chen found that the tested ViTs were generally more\naccurate than the ResNet-based BiT models across the common corruptions\n\\cite{paul2022vision}. Bhojanapalli et al. likewise found that sufficiently\npretrained ViTs were at least as robust as their ResNet baselines, while Bai et\nal. found that DeiT retained a lower corruption error after controlling model\nsize and training choices \\cite{bhojanapalli2021robustness,bai2021transformers}.\nThese results include blur, but their quoted averages mix blur with other\ncorruptions and use general objects rather than facial expressions."
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 555,
+          "command": "cite",
+          "paragraph": "Research on image degradation provides a complementary view. ImageNet studies\ncompare CNNs and transformers across noise, blur, and other corruptions, but\ntheir overall corruption scores combine several degradation types and concern\nobject classification rather than FER\n\\cite{paul2022vision,bhojanapalli2021robustness}. Within FER, the reviewed\nstudies examine blur, adapt CNNs to small faces, or transfer\nintermediate features from a higher-resolution CNN teacher to a\nlower-resolution CNN student\n\\cite{xu2025privacyfer,lee2024hard,vo2020pyramid,huang2022featuremap}. They do not\ncombine clean-image training, transformer-to-CNN KD, and separate tests of\nnoise, blur, and reduced resolution unseen during training."
+        },
+        {
+          "file": "contents/global/methodology.tex",
+          "line": 132,
+          "command": "cite",
+          "paragraph": "As reviewed in Section~\\ref{sec:review-additive-noise}, Paul and Chen compared\nViT-L/16 with the widely known ResNet-50 model \\cite{paul2022vision}. That\nsection presents their overall ImageNet-C comparison, including the results\nacross several corruption types rather than noise alone. Their\nImageNet-C tests included noise, several forms of blur, weather effects, changes\nin brightness and contrast, pixelation, and JPEG compression. The complete test\nset contained 19 corruption types at their strongest tested level. For the\nstandard 15-corruption mean Corruption Error, ViT-L/16 obtained 45.45, while\nResNet-50 obtained 76.70. A lower value is better, so the ViT made fewer mistakes\nafter the images were corrupted. On ImageNet-P, the ViT also had a lower mean\nFlip Rate: 33.06 compared with 58.00 for ResNet-50. This means that the ViT's\nanswer changed less often when small changes were made to an image. The authors\nlinked this behaviour to attention heads that combine information from nearby\nand distant image regions. Although these experiments used ImageNet rather than\nFERPlus, they provide a scientific reason for selecting a full-attention ViT as\nthe teacher in the present robustness study."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 45,
+          "report_page": "31"
+        },
+        {
+          "pdf_page": 47,
+          "report_page": "33"
+        },
+        {
+          "pdf_page": 49,
+          "report_page": "35"
+        },
+        {
+          "pdf_page": 52,
+          "report_page": "38"
+        }
+      ]
+    },
+    {
+      "number": 31,
+      "key": "bhojanapalli2021robustness",
+      "bibliography_report_page": "92",
+      "source_citations": [
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 424,
+          "command": "cite",
+          "paragraph": "Bhojanapalli et al. made a second direct comparison between ViT and ResNet models\non ImageNet-C \\cite{bhojanapalli2021robustness}. Their reported average included\nthe 15 standard and four extra corruptions described above, so it covered 95\ncorruption--strength conditions in total."
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 477,
+          "command": "cite",
+          "paragraph": "The ImageNet-C studies introduced above also tested four standard blur types:\ndefocus, glass, motion, and zoom blur. The extra corruption set also included\nGaussian blur. Paul and Chen found that the tested ViTs were generally more\naccurate than the ResNet-based BiT models across the common corruptions\n\\cite{paul2022vision}. Bhojanapalli et al. likewise found that sufficiently\npretrained ViTs were at least as robust as their ResNet baselines, while Bai et\nal. found that DeiT retained a lower corruption error after controlling model\nsize and training choices \\cite{bhojanapalli2021robustness,bai2021transformers}.\nThese results include blur, but their quoted averages mix blur with other\ncorruptions and use general objects rather than facial expressions."
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 555,
+          "command": "cite",
+          "paragraph": "Research on image degradation provides a complementary view. ImageNet studies\ncompare CNNs and transformers across noise, blur, and other corruptions, but\ntheir overall corruption scores combine several degradation types and concern\nobject classification rather than FER\n\\cite{paul2022vision,bhojanapalli2021robustness}. Within FER, the reviewed\nstudies examine blur, adapt CNNs to small faces, or transfer\nintermediate features from a higher-resolution CNN teacher to a\nlower-resolution CNN student\n\\cite{xu2025privacyfer,lee2024hard,vo2020pyramid,huang2022featuremap}. They do not\ncombine clean-image training, transformer-to-CNN KD, and separate tests of\nnoise, blur, and reduced resolution unseen during training."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 46,
+          "report_page": "32"
+        },
+        {
+          "pdf_page": 47,
+          "report_page": "33"
+        },
+        {
+          "pdf_page": 49,
+          "report_page": "35"
+        }
+      ]
+    },
+    {
+      "number": 32,
+      "key": "bai2021transformers",
+      "bibliography_report_page": "92",
+      "source_citations": [
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 439,
+          "command": "cite",
+          "paragraph": "Bai et al. compared CNN and transformer models on three out-of-distribution\nimage tests under carefully matched conditions \\cite{bai2021transformers}.\nTheir main comparison used DeiT-S with about 22 million parameters and\nResNet-50 with about 25 million parameters. The models also had almost equal\nclean ImageNet accuracy, 76.8\\% and 76.9\\%, respectively. On ImageNet-C, DeiT-S\nachieved 48.0 mCE, compared with 57.9 for the standard ResNet-50. After the\nauthors improved the ResNet training procedure, its mCE decreased to 52.3 but\nremained 4.3 points higher than DeiT-S. DeiT-S also achieved 12.2\\% accuracy on\nImageNet-A and 13.0\\% on Stylized-ImageNet, compared with 6.3\\% and 10.8\\% for\nthe best ResNet-50 setting. The transformer therefore performed better across\nall three out-of-distribution tests while the compared models had similar size\nand clean-image accuracy."
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 477,
+          "command": "cite",
+          "paragraph": "The ImageNet-C studies introduced above also tested four standard blur types:\ndefocus, glass, motion, and zoom blur. The extra corruption set also included\nGaussian blur. Paul and Chen found that the tested ViTs were generally more\naccurate than the ResNet-based BiT models across the common corruptions\n\\cite{paul2022vision}. Bhojanapalli et al. likewise found that sufficiently\npretrained ViTs were at least as robust as their ResNet baselines, while Bai et\nal. found that DeiT retained a lower corruption error after controlling model\nsize and training choices \\cite{bhojanapalli2021robustness,bai2021transformers}.\nThese results include blur, but their quoted averages mix blur with other\ncorruptions and use general objects rather than facial expressions."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 46,
+          "report_page": "32"
+        },
+        {
+          "pdf_page": 47,
+          "report_page": "33"
+        }
+      ]
+    },
+    {
+      "number": 33,
+      "key": "gu2022patch",
+      "bibliography_report_page": "92",
+      "source_citations": [
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 482,
+          "command": "cite",
+          "paragraph": "Gu et al. provide a more controlled CNN--transformer comparison\n\\cite{gu2022patch}. They matched a small transformer with a ResNet CNN of\nsimilar size and clean-image accuracy, then damaged one or more\n$16\\times16$-pixel image areas with 15 natural corruptions that included blur\nand noise. The transformer lost fewer correct predictions under these natural\npatch corruptions because it could reduce the influence of a damaged patch and\ncontinue using other image areas. However, a deliberately designed patch that\nattracted attention harmed the transformer more than the CNN. The result is\ntherefore evidence of resistance to ordinary local corruption, not a claim that\nthe transformer is stronger under every kind of patch damage."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 47,
+          "report_page": "33"
+        }
+      ]
+    },
+    {
+      "number": 34,
+      "key": "xu2025privacyfer",
+      "bibliography_report_page": "92",
+      "source_citations": [
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 493,
+          "command": "cite",
+          "paragraph": "Xu et al. provide a more direct neural example, although their purpose was to\nstudy facial privacy rather than robustness \\cite{xu2025privacyfer}. They used\nCREMA-D, an acted audio-visual emotion dataset containing 7,442 short clips from\n91 actors aged 20 to 74 \\cite{cao2014cremad}. The clips show actors speaking\nsentences selected from a set of 12 while expressing anger, disgust, fear,\nhappiness, neutrality, or sadness. Xu et al. trained an R3D model on the clear\nvideos. R3D is a ResNet-style CNN whose three-dimensional filters learn\nappearance and movement across video frames. They then applied Gaussian blur to\nthe test videos to hide identity. Without blur, the CNN achieved 87.201\\% FER\naccuracy. A weaker blur setting reduced it to 77.778\\%, while a stronger setting\nthat hid most identity information reduced it to 20.968\\%. The blur levels were\nchosen for a privacy comparison rather than the severity scale used in this\nthesis, but the result clearly shows that Gaussian blur can sharply reduce the\naccuracy of a neural FER model."
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 559,
+          "command": "cite",
+          "paragraph": "Research on image degradation provides a complementary view. ImageNet studies\ncompare CNNs and transformers across noise, blur, and other corruptions, but\ntheir overall corruption scores combine several degradation types and concern\nobject classification rather than FER\n\\cite{paul2022vision,bhojanapalli2021robustness}. Within FER, the reviewed\nstudies examine blur, adapt CNNs to small faces, or transfer\nintermediate features from a higher-resolution CNN teacher to a\nlower-resolution CNN student\n\\cite{xu2025privacyfer,lee2024hard,vo2020pyramid,huang2022featuremap}. They do not\ncombine clean-image training, transformer-to-CNN KD, and separate tests of\nnoise, blur, and reduced resolution unseen during training."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 47,
+          "report_page": "33"
+        },
+        {
+          "pdf_page": 49,
+          "report_page": "35"
+        }
+      ]
+    },
+    {
+      "number": 35,
+      "key": "cao2014cremad",
+      "bibliography_report_page": "92",
+      "source_citations": [
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 495,
+          "command": "cite",
+          "paragraph": "Xu et al. provide a more direct neural example, although their purpose was to\nstudy facial privacy rather than robustness \\cite{xu2025privacyfer}. They used\nCREMA-D, an acted audio-visual emotion dataset containing 7,442 short clips from\n91 actors aged 20 to 74 \\cite{cao2014cremad}. The clips show actors speaking\nsentences selected from a set of 12 while expressing anger, disgust, fear,\nhappiness, neutrality, or sadness. Xu et al. trained an R3D model on the clear\nvideos. R3D is a ResNet-style CNN whose three-dimensional filters learn\nappearance and movement across video frames. They then applied Gaussian blur to\nthe test videos to hide identity. Without blur, the CNN achieved 87.201\\% FER\naccuracy. A weaker blur setting reduced it to 77.778\\%, while a stronger setting\nthat hid most identity information reduced it to 20.968\\%. The blur levels were\nchosen for a privacy comparison rather than the severity scale used in this\nthesis, but the result clearly shows that Gaussian blur can sharply reduce the\naccuracy of a neural FER model."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 47,
+          "report_page": "33"
+        }
+      ]
+    },
+    {
+      "number": 36,
+      "key": "lee2024hard",
+      "bibliography_report_page": "93",
+      "source_citations": [
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 511,
+          "command": "cite",
+          "paragraph": "Lee et al. addressed the loss of expression cues when face images are reduced\nin size \\cite{lee2024hard}. They trained one CNN on higher- and lower-resolution\nversions of the same faces, encouraging consistent expression predictions while\naccounting for difficult examples. This is not conventional teacher--student\nKD: the image versions pass through the same CNN rather than a separate teacher\nguiding a smaller student."
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 559,
+          "command": "cite",
+          "paragraph": "Research on image degradation provides a complementary view. ImageNet studies\ncompare CNNs and transformers across noise, blur, and other corruptions, but\ntheir overall corruption scores combine several degradation types and concern\nobject classification rather than FER\n\\cite{paul2022vision,bhojanapalli2021robustness}. Within FER, the reviewed\nstudies examine blur, adapt CNNs to small faces, or transfer\nintermediate features from a higher-resolution CNN teacher to a\nlower-resolution CNN student\n\\cite{xu2025privacyfer,lee2024hard,vo2020pyramid,huang2022featuremap}. They do not\ncombine clean-image training, transformer-to-CNN KD, and separate tests of\nnoise, blur, and reduced resolution unseen during training."
+        },
+        {
+          "file": "contents/global/methodology.tex",
+          "line": 892,
+          "command": "cite",
+          "paragraph": "The reduced-resolution sizes were chosen as simple fractions of the original\n$48\\times48$ image. A size of $36\\times36$ keeps three quarters of the original\nwidth and height, $24\\times24$ keeps one half, $16\\times16$ keeps one third, and\n$12\\times12$ keeps one quarter. This gives a clear progression from a moderate\nreduction to a very small facial image. It also makes the meaning of every level\neasy to understand without a separate severity scale. Research on low-resolution\nFER similarly treats the loss of small facial details as an important practical\nproblem, especially when faces are captured at a distance or with limited camera\nquality \\cite{lee2024hard}."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 48,
+          "report_page": "34"
+        },
+        {
+          "pdf_page": 49,
+          "report_page": "35"
+        },
+        {
+          "pdf_page": 66,
+          "report_page": "52"
+        }
+      ]
+    },
+    {
+      "number": 37,
+      "key": "vo2020pyramid",
+      "bibliography_report_page": "93",
+      "source_citations": [
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 518,
+          "command": "cite",
+          "paragraph": "Vo et al. addressed the difficulty of recognising expressions when faces in\nnatural photographs vary greatly in size \\cite{vo2020pyramid}. Their CNN-based\nmodel combined views of a face at several sizes with super-resolution, a\nlearned process that enlarges a small image and estimates missing detail. The\naim was to make recognition less sensitive to face size, not to transfer\nknowledge from a teacher to a student."
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 559,
+          "command": "cite",
+          "paragraph": "Research on image degradation provides a complementary view. ImageNet studies\ncompare CNNs and transformers across noise, blur, and other corruptions, but\ntheir overall corruption scores combine several degradation types and concern\nobject classification rather than FER\n\\cite{paul2022vision,bhojanapalli2021robustness}. Within FER, the reviewed\nstudies examine blur, adapt CNNs to small faces, or transfer\nintermediate features from a higher-resolution CNN teacher to a\nlower-resolution CNN student\n\\cite{xu2025privacyfer,lee2024hard,vo2020pyramid,huang2022featuremap}. They do not\ncombine clean-image training, transformer-to-CNN KD, and separate tests of\nnoise, blur, and reduced resolution unseen during training."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 48,
+          "report_page": "34"
+        },
+        {
+          "pdf_page": 49,
+          "report_page": "35"
+        }
+      ]
+    },
+    {
+      "number": 38,
+      "key": "huang2022featuremap",
+      "bibliography_report_page": "93",
+      "source_citations": [
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 526,
+          "command": "cite",
+          "paragraph": "Huang et al. studied how a compact CNN could recognise low-resolution faces\nwith help from a larger CNN receiving higher-resolution versions of the same\nimages \\cite{huang2022featuremap}. Their method used intermediate feature\ntransfer: it guided the visual patterns learned inside the student, in addition\nto using the teacher's final predictions. The student therefore learned from\nlow-resolution images during training, with higher-resolution information\navailable to guide that learning."
+        },
+        {
+          "file": "contents/global/literature_review.tex",
+          "line": 559,
+          "command": "cite",
+          "paragraph": "Research on image degradation provides a complementary view. ImageNet studies\ncompare CNNs and transformers across noise, blur, and other corruptions, but\ntheir overall corruption scores combine several degradation types and concern\nobject classification rather than FER\n\\cite{paul2022vision,bhojanapalli2021robustness}. Within FER, the reviewed\nstudies examine blur, adapt CNNs to small faces, or transfer\nintermediate features from a higher-resolution CNN teacher to a\nlower-resolution CNN student\n\\cite{xu2025privacyfer,lee2024hard,vo2020pyramid,huang2022featuremap}. They do not\ncombine clean-image training, transformer-to-CNN KD, and separate tests of\nnoise, blur, and reduced resolution unseen during training."
+        },
+        {
+          "file": "contents/global/results.tex",
+          "line": 778,
+          "command": "cite",
+          "paragraph": "One possible explanation is that the teacher probabilities help the student\nkeep broad class relationships that remain visible after moderate resizing,\nwhile the finest expression details are lost for both students. Lo et al. note\nthat low-resolution faces can make both the image and its expression label\nambiguous because different expressions become harder to separate\n\\cite{lo2024lowresolution}. Huang et al. show that distillation can help a\nlow-resolution student when it explicitly copies teacher feature maps, which\nare intermediate visual patterns inside the network\n\\cite{huang2022featuremap}. Their method uses high-resolution teacher inputs\nand internal features, unlike the clean-image output distillation used here.\nThe studies therefore support the general interpretation, but they do not prove\nthe cause of this thesis result."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 48,
+          "report_page": "34"
+        },
+        {
+          "pdf_page": 49,
+          "report_page": "35"
+        },
+        {
+          "pdf_page": 90,
+          "report_page": "76"
+        }
+      ]
+    },
+    {
+      "number": 39,
+      "key": "cho2019efficacy",
+      "bibliography_report_page": "93",
+      "source_citations": [
+        {
+          "file": "contents/global/methodology.tex",
+          "line": 199,
+          "command": "cite",
+          "paragraph": "The study evaluates $T=2$, $4$, and $8$, following values used in previous\ndistillation studies. Cho and Hariharan used $T=4$ in vision distillation\nexperiments \\cite{cho2019efficacy}, while MicroExpNet included 2, 4, and 8 in\nits temperature search for FER \\cite{cugu2019microexpnet}. With this precedent,\n$T=4$ is used as the primary setting and provides a central value between\n$T=2$ and $T=8$, which test less and more softening, respectively."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 54,
+          "report_page": "40"
+        }
+      ]
+    },
+    {
+      "number": 40,
+      "key": "cugu2019microexpnet",
+      "bibliography_report_page": "93",
+      "source_citations": [
+        {
+          "file": "contents/global/methodology.tex",
+          "line": 200,
+          "command": "cite",
+          "paragraph": "The study evaluates $T=2$, $4$, and $8$, following values used in previous\ndistillation studies. Cho and Hariharan used $T=4$ in vision distillation\nexperiments \\cite{cho2019efficacy}, while MicroExpNet included 2, 4, and 8 in\nits temperature search for FER \\cite{cugu2019microexpnet}. With this precedent,\n$T=4$ is used as the primary setting and provides a central value between\n$T=2$ and $T=8$, which test less and more softening, respectively."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 54,
+          "report_page": "40"
+        }
+      ]
+    },
+    {
+      "number": 41,
+      "key": "torchvisionVitB16",
+      "bibliography_report_page": "93",
+      "source_citations": [
+        {
+          "file": "contents/global/methodology.tex",
+          "line": 360,
+          "command": "cite",
+          "paragraph": "After resizing, the image is converted into a tensor, which is the numerical\nimage format used by PyTorch. Pixel values are first scaled to the range 0 to 1.\nEach channel is then normalised: a fixed mean is subtracted and the result is\ndivided by a fixed standard deviation. The means are\n$(0.485,0.456,0.406)$ and the standard deviations are $(0.229,0.224,0.225)$\nfor the red, green, and blue channels. These standard statistics were derived\nfrom ImageNet images and are used here to match the normalisation expected by\nthe selected pretrained ViT weights \\cite{torchvisionVitB16}. The same fixed\nvalues are applied to \\texttt{Training}, \\texttt{PublicTest}, and\n\\texttt{PrivateTest} for both ViT and ShuffleNet, keeping their input scaling\nconsistent."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 57,
+          "report_page": "43"
+        }
+      ]
+    },
+    {
+      "number": 42,
+      "key": "loshchilov2019adamw",
+      "bibliography_report_page": "93",
+      "source_citations": [
+        {
+          "file": "contents/global/methodology.tex",
+          "line": 413,
+          "command": "cite",
+          "paragraph": "All models use AdamW, which adapts weight updates using past gradients and\napplies weight decay separately to discourage large weights\n\\cite{loshchilov2019adamw}. The learning rate controls the update size. It\nincreases from one fifth of the configured rate to the full rate during five\nwarm-up epochs, then follows a smooth cosine-shaped decrease towards zero.\nThe schedule changes once per epoch without restarting. The student uses a\nhigher learning rate and a longer maximum training period because it learns\nfrom random weights rather than using ImageNet pretrained weights. These are fixed\nexperimental settings, not values claimed to be optimal."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 57,
+          "report_page": "43"
+        }
+      ]
+    },
+    {
+      "number": 43,
+      "key": "sarih2025certified",
+      "bibliography_report_page": "93",
+      "source_citations": [
+        {
+          "file": "contents/global/methodology.tex",
+          "line": 766,
+          "command": "cite",
+          "paragraph": "Four AWGN strengths are used: 5, 10, 15, and 25 on the usual 0--255 image scale.\nAfter division by 255, these values are approximately 0.02, 0.04, 0.06, and\n0.10. In simple terms, the typical size of the random pixel change is about\n2\\%, 4\\%, 6\\%, or 10\\% of the complete grayscale range. The first three values\nare close enough to show whether performance begins to fall gradually. The last\nvalue gives a clearly harder condition and shows whether a larger amount of\nnoise changes the comparison between the baseline and distilled students. The\nfour values therefore cover several useful strengths instead of relying on one\narbitrary mild or severe example. Sarih et al. used the closely matching\nnormalised Gaussian-noise values 0.02, 0.04, 0.06, 0.08, and 0.10 when studying\nseveral models, including ViT-B/16\n\\cite{sarih2025certified}. Their experiment asked whether model predictions\ncould resist deliberately designed image changes on CIFAR-10; it did not study\nordinary FER image degradation. The paper is therefore evidence that the\nnumerical range is useful for small images."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 64,
+          "report_page": "50"
+        }
+      ]
+    },
+    {
+      "number": 44,
+      "key": "kumar2025robustness",
+      "bibliography_report_page": "93",
+      "source_citations": [
+        {
+          "file": "contents/global/methodology.tex",
+          "line": 867,
+          "command": "cite",
+          "paragraph": "For the Gaussian-blur test, each original image is processed at $\\sigma=0.5$,\n$1.0$, $1.5$, and $2.0$ pixels. The values rise in equal half-pixel steps. This\ncreates four easy-to-compare stages, beginning with a small amount of softening\nand ending with a much wider blend of neighbouring pixels. The software includes\npixels up to approximately three standard deviations away from the centre. For\nthe four selected values, this produces kernel sizes of $5\\times5$, $7\\times7$,\n$11\\times11$, and $13\\times13$. Here, a kernel is the square group of nearby\npixels blended to calculate each new pixel. On an original image that is only\n$48\\times48$ pixels, this range moves from a small local blend to a blend that\nremoves a noticeable amount of fine detail. Values larger than 2.0 were not\nneeded for the planned range because the $13\\times13$ kernel already covers a\nsubstantial neighbourhood in such a small face image. Kumar et al. also tested\nthe numerical values 0.5, 1.0, 1.5, and 2.0 as the first four stages of an FER\nblur experiment \\cite{kumar2025robustness}. Their faces and blur model were\ndifferent from those used here, so the match supports the chosen range."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 66,
+          "report_page": "52"
+        }
+      ]
+    },
+    {
+      "number": 45,
+      "key": "baidya2021combining",
+      "bibliography_report_page": "94",
+      "source_citations": [],
+      "nocite_inclusions": [
+        {
+          "file": "contents/global/results.tex",
+          "line": 601,
+          "command": "nocite",
+          "paragraph": "\\nocite{baidya2021combining}"
+        }
+      ],
+      "pdf_links": []
+    },
+    {
+      "number": 46,
+      "key": "lo2024lowresolution",
+      "bibliography_report_page": "94",
+      "source_citations": [
+        {
+          "file": "contents/global/results.tex",
+          "line": 775,
+          "command": "cite",
+          "paragraph": "One possible explanation is that the teacher probabilities help the student\nkeep broad class relationships that remain visible after moderate resizing,\nwhile the finest expression details are lost for both students. Lo et al. note\nthat low-resolution faces can make both the image and its expression label\nambiguous because different expressions become harder to separate\n\\cite{lo2024lowresolution}. Huang et al. show that distillation can help a\nlow-resolution student when it explicitly copies teacher feature maps, which\nare intermediate visual patterns inside the network\n\\cite{huang2022featuremap}. Their method uses high-resolution teacher inputs\nand internal features, unlike the clean-image output distillation used here.\nThe studies therefore support the general interpretation, but they do not prove\nthe cause of this thesis result."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 89,
+          "report_page": "75"
+        }
+      ]
+    },
+    {
+      "number": 47,
+      "key": "selvaraju2017gradcam",
+      "bibliography_report_page": "94",
+      "source_citations": [
+        {
+          "file": "contents/global/results.tex",
+          "line": 911,
+          "command": "cite",
+          "paragraph": "The preceding sections compared how accurately the students recognise\nexpressions under different image conditions. To understand their responses\nfurther, it is useful to look beyond the predicted labels and probabilities.\nWhen a CNN processes a face, its output probabilities indicate how strongly\nit favours each expression, but they do not show which parts of the image\nsupport those predictions. A high probability for happiness, for example,\ndoes not reveal whether the supporting patterns are located around the mouth,\nthe eyes, or elsewhere. Gradient-weighted Class Activation Mapping (Grad-CAM),\nintroduced by Selvaraju et al. in 2017, helps examine this question by\nhighlighting image regions that support a selected class score. It provides\na visual explanation for a trained CNN without changing its architecture or\nretraining it \\cite{selvaraju2017gradcam}."
+        },
+        {
+          "file": "contents/global/results.tex",
+          "line": 943,
+          "command": "cite",
+          "paragraph": "Grad-CAM connects a chosen expression score back to these maps. It first\ncalculates how a small change in each map value would affect the score;\nthese measurements are the gradients. Their average within each map gives\nthat map a weight. The maps are then multiplied by their weights and added\ntogether, so they contribute according to their influence on the chosen\nscore. Negative values in the combined map are set to zero, leaving a\nheatmap of positive support for that class \\cite{selvaraju2017gradcam}.\nFor display, the $7\\times7$ heatmap is enlarged to $224\\times224$ and placed\nover the input image. This helps locate broad supporting regions, but does\nnot measure the contribution of individual input pixels. The calculation\nexamines the already trained model; it does not update its weights."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 93,
+          "report_page": "79"
+        },
+        {
+          "pdf_page": 94,
+          "report_page": "80"
+        }
+      ]
+    },
+    {
+      "number": 48,
+      "key": "zeiler2014visualizing",
+      "bibliography_report_page": "94",
+      "source_citations": [
+        {
+          "file": "contents/global/results.tex",
+          "line": 1092,
+          "command": "cite",
+          "paragraph": "Testing these hypotheses requires comparing the students' internal feature\nmaps during training and under noise, blur, and reduced resolution. This\ncomparison should use matched inputs across more images and training seeds.\nOcclusion sensitivity analysis could also test which regions support the\nprediction by covering small image areas in turn and measuring the change\nin the class score \\cite{zeiler2014visualizing}. This detailed investigation\nof how the training procedures shape the students' responses to degraded\nimages is left for future work."
+        }
+      ],
+      "nocite_inclusions": [],
+      "pdf_links": [
+        {
+          "pdf_page": 98,
+          "report_page": "84"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+.venv*/
+__pycache__/
+.ipynb_checkpoints/
+.env
+.env.*
+kaggle.json
+*.aux
+*.log
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.toc
+*.lof
+*.lot
+*.out
+*.bbl
+*.blg

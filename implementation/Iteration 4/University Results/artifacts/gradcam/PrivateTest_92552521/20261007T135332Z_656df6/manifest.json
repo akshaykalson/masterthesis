@@ -1,0 +1,153 @@
+{
+  "status": "complete",
+  "image_name": "PrivateTest_92552521",
+  "ferplus_name": "fer0034472.png",
+  "source_row": 34553,
+  "filtered_test_index": 1969,
+  "true_label": "happiness",
+  "votes": {
+    "neutral": 0,
+    "happiness": 10,
+    "surprise": 0,
+    "sadness": 0,
+    "anger": 0,
+    "disgust": 0,
+    "fear": 0,
+    "contempt": 0,
+    "unknown": 0,
+    "NF": 0
+  },
+  "image_pixel_sha256": "cb9d923ce4d444e3806650e48387cd4c6541782f55359e9b9ee86ddb12250b13",
+  "test_set_sha256": "c3176c9797c0549aa2f9336b53bc7155ed9887800b851c7c9bc76aa988d4375d",
+  "source_match": {
+    "jpeg_name": "PrivateTest_92552521.jpg",
+    "method": "nearest original PrivateTest image",
+    "best_mse": 3.4353299140930176,
+    "next_best_mse": 1833.2681884765625,
+    "note": "JPEG used only to identify the record; original CSV pixels used for all analysis."
+  },
+  "data_dir": "C:\\Users\\aksha\\Documents\\Local Projects\\Thesis\\implementation\\Iteration 4\\data",
+  "artifact_dir": "C:\\Users\\aksha\\Documents\\Local Projects\\Thesis\\implementation\\Iteration 4\\University Results\\artifacts",
+  "training_seeds": [
+    42,
+    43,
+    44
+  ],
+  "noise_seeds": [
+    101,
+    202,
+    303
+  ],
+  "report_image_noise_seed": 101,
+  "degradation_schedule": {
+    "clean": [
+      0
+    ],
+    "awgn": [
+      5,
+      10,
+      15,
+      25
+    ],
+    "gaussian_blur": [
+      0.5,
+      1,
+      1.5,
+      2
+    ],
+    "resolution": [
+      36,
+      24,
+      16,
+      12
+    ]
+  },
+  "degradation_version": "ferplus_native48_v2_bicubic_antialias_fp32_probabilities",
+  "kd_alpha_hard": 0.25,
+  "kd_temperature": 4,
+  "prediction_softmax_temperature": 1,
+  "gradcam_layer": "conv5 output (after ReLU, before global average pooling)",
+  "gradcam_targets": [
+    "each model's predicted class",
+    "fixed happiness class"
+  ],
+  "map_normalization": "Positive map divided by its own maximum after bilinear upsampling; zero maps remain zero.",
+  "limitations": "Coarse 7x7 class-attribution maps, not causal proof. Colours are normalised per map, not comparable magnitudes. One selected image is not population evidence.",
+  "precision": "float32 Grad-CAM; original prediction caches may use mixed-precision inference",
+  "software": {
+    "python": "3.14.2",
+    "torch": "2.10.0+cpu",
+    "torchvision": "0.25.0+cpu",
+    "numpy": "2.4.2",
+    "device": "cpu"
+  },
+  "created_utc": "20261007T135332Z_656df6",
+  "checkpoint_records": [
+    {
+      "model": "scratch",
+      "seed": 42,
+      "run_id": "baseline__shufflenet_v2_x0_5__studentseed42",
+      "path": "C:\\Users\\aksha\\Documents\\Local Projects\\Thesis\\implementation\\Iteration 4\\University Results\\artifacts\\checkpoints\\students\\shufflenet_v2_x0_5\\baseline\\seed_42\\best.pt",
+      "sha256": "adc26a815fe9c5673448acd95f3a996adc78f3f71224276db417c4e549999ef5"
+    },
+    {
+      "model": "kd",
+      "seed": 42,
+      "run_id": "kd__shufflenet_v2_x0_5__vit_b16__a0p25__t4__teacherseed42__studentseed42",
+      "path": "C:\\Users\\aksha\\Documents\\Local Projects\\Thesis\\implementation\\Iteration 4\\University Results\\artifacts\\checkpoints\\students\\shufflenet_v2_x0_5\\kd\\vit_b16\\alpha_0_25_t4\\teacher_seed_42\\student_seed_42\\best.pt",
+      "sha256": "d857fe21f3ed9738dcc9e4eed952c831cfd2c4cf6ae7bacdd0c91e010e819c86"
+    },
+    {
+      "model": "scratch",
+      "seed": 43,
+      "run_id": "baseline__shufflenet_v2_x0_5__studentseed43",
+      "path": "C:\\Users\\aksha\\Documents\\Local Projects\\Thesis\\implementation\\Iteration 4\\University Results\\artifacts\\checkpoints\\students\\shufflenet_v2_x0_5\\baseline\\seed_43\\best.pt",
+      "sha256": "4fb87ebcef8cee26e0189834b195d8ca581ef598ee79b17fd1b7cbeb64d96758"
+    },
+    {
+      "model": "kd",
+      "seed": 43,
+      "run_id": "kd__shufflenet_v2_x0_5__vit_b16__a0p25__t4__teacherseed43__studentseed43",
+      "path": "C:\\Users\\aksha\\Documents\\Local Projects\\Thesis\\implementation\\Iteration 4\\University Results\\artifacts\\checkpoints\\students\\shufflenet_v2_x0_5\\kd\\vit_b16\\alpha_0_25_t4\\teacher_seed_43\\student_seed_43\\best.pt",
+      "sha256": "9300c0077a3ae7203cb89bc7e52e2f27305be961bed0efecedfc7ccd4a1debc4"
+    },
+    {
+      "model": "scratch",
+      "seed": 44,
+      "run_id": "baseline__shufflenet_v2_x0_5__studentseed44",
+      "path": "C:\\Users\\aksha\\Documents\\Local Projects\\Thesis\\implementation\\Iteration 4\\University Results\\artifacts\\checkpoints\\students\\shufflenet_v2_x0_5\\baseline\\seed_44\\best.pt",
+      "sha256": "94ba7a9d6c6f35efbc54609a3fbf7ff44fc909e4a1827494b99986f360c7dcb1"
+    },
+    {
+      "model": "kd",
+      "seed": 44,
+      "run_id": "kd__shufflenet_v2_x0_5__vit_b16__a0p25__t4__teacherseed44__studentseed44",
+      "path": "C:\\Users\\aksha\\Documents\\Local Projects\\Thesis\\implementation\\Iteration 4\\University Results\\artifacts\\checkpoints\\students\\shufflenet_v2_x0_5\\kd\\vit_b16\\alpha_0_25_t4\\teacher_seed_44\\student_seed_44\\best.pt",
+      "sha256": "144a94177d54c21b11c5affff9ba25e17542556cd91cc69c3441c079bc1a6c3d"
+    }
+  ],
+  "prediction_count": 126,
+  "image_condition_count": 21,
+  "report_image_count": 13,
+  "saved_prediction_disagreements": 0,
+  "preview_files": [
+    "previews/seed42_clean_predicted.png",
+    "previews/seed42_awgn_predicted.png",
+    "previews/seed42_gaussian_blur_predicted.png",
+    "previews/seed42_resolution_predicted.png",
+    "previews/seed42_awgn_c202_predicted.png",
+    "previews/seed42_awgn_c303_predicted.png",
+    "previews/seed43_clean_predicted.png",
+    "previews/seed43_awgn_predicted.png",
+    "previews/seed43_gaussian_blur_predicted.png",
+    "previews/seed43_resolution_predicted.png",
+    "previews/seed43_awgn_c202_predicted.png",
+    "previews/seed43_awgn_c303_predicted.png",
+    "previews/seed44_clean_predicted.png",
+    "previews/seed44_awgn_predicted.png",
+    "previews/seed44_gaussian_blur_predicted.png",
+    "previews/seed44_resolution_predicted.png",
+    "previews/seed44_awgn_c202_predicted.png",
+    "previews/seed44_awgn_c303_predicted.png"
+  ]
+}

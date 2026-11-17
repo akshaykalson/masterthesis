@@ -1,0 +1,10 @@
+{
+  "completed": true,
+  "run_id": "kd__mobilenet_v3_small__resnet50__a0p50__t4__teacherseed44__studentseed44",
+  "seed": 44,
+  "replicate_seed": 44,
+  "teacher_seed": 44,
+  "student_seed": 44,
+  "best_epoch": 55,
+  "best_validation_macro_f1": 0.7717798290351616
+}

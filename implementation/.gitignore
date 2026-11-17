@@ -1,0 +1,15 @@
+# Local datasets and generated experiment artifacts
+data/*
+!data/README.md
+artifacts/
+runs/
+checkpoints/
+
+# Python and notebook artifacts
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+

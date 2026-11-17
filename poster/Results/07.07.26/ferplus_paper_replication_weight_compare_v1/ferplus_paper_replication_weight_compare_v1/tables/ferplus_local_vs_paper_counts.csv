@@ -1,0 +1,10 @@
+,local_training,paper_training,local_testing,paper_testing
+neutral,10309,10295,2597,2587
+happiness,7528,7526,1827,1827
+surprise,3562,3557,900,905
+sadness,3515,3530,856,861
+anger,2467,2463,644,646
+disgust,191,191,57,52
+fear,652,655,167,168
+contempt,165,168,51,54
+TOTAL,28389,28385,7099,7100

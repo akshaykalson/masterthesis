@@ -1,0 +1,35 @@
+Mode: built-in image generation with local reference images.
+
+Use case: scientific-educational
+Asset type: a single landscape 16:9 scientific workflow figure for a master's thesis defence slide.
+Primary request: create a clear diagram titled "Phase 3: Knowledge Distillation". It must show offline, logit-based knowledge distillation from a fixed ViT-B/16 teacher to a trainable ShuffleNetV2 x0.5 student. Follow the visual style of reference image 1, but create a new Phase 3 layout, not an edit of Phase 4.
+Reference roles: Image 1 is STYLE REFERENCE ONLY: white background, soft blue and teal process fills, blue forward-flow connectors, readable bold headings. Do NOT copy its degradation content, metrics or source labels. Image 2 is a supporting FERPlus happiness thumbnail for illustrative use only. Preserve the face; do not invent a different person, add noise or create heat maps.
+Typography: ALL text must be BLACK (#000000), using Arial Regular and Arial Bold throughout, including title, small notes, equation and mathematical symbols. Use generous sizes and white space; no tiny dense text. Restrained professional scientific diagram, no decorative clip art, no invented charts or numeric probabilities.
+
+Required graph and scientific meaning:
+- On the left, one FERPlus face thumbnail with the heading "Same prepared training image". Under the thumbnail, put "Illustrative FERPlus example". One branching connector sends the SAME image to two parallel models.
+- Upper model: "ViT-B/16 teacher", with a simple transformer/network glyph. Below: "Already trained" and "Weights stay fixed".
+- Lower model: "ShuffleNetV2 x0.5 student", with the compact CNN glyph used in the style reference. Below: "Learns during training".
+- The teacher produces raw class scores z_t. Its forward path leads to a light-blue node "Teacher soft probabilities" with formula "p_t^(T) = softmax(z_t / T)". Render p, subscripts and superscripts clearly as proper mathematics, not code.
+- The student produces raw class scores z_s. Its forward path SPLITS into two branches:
+  A. A light-blue node "Student soft probabilities" with "p_s^(T) = softmax(z_s / T)".
+  B. A separate node "Student probabilities" with "T = 1". This is the ordinary, unsoftened probability distribution used for the correct-label loss.
+- Teacher and student SOFT probability nodes BOTH feed the SAME node labelled "Distillation loss" with "KL(p_t^(T) || p_s^(T))". This compares their eight-class probability distributions at the SAME temperature T.
+- The student's T=1 probability node feeds a DIFFERENT node labelled "Cross-entropy loss" and "Compare with correct label". A small separate label "Correct emotion label y" also feeds this cross-entropy node. The true-label arrow must not feed the teacher or distillation loss.
+- These TWO loss nodes converge to ONE node labelled "Combined loss". Label the distillation-loss contribution "(1 − α)T²", and the cross-entropy contribution "α". Make the arrows and which weight belongs to each loss completely unambiguous.
+- From "Combined loss", draw ONE clearly distinct TEAL DASHED return arrow along the lower whitespace, terminating at the STUDENT MODEL only. Label it "Update only student weights". Never draw a return arrow to the teacher. Do not connect the teacher directly to the student as though copying weights or features.
+Arrange the graph for readability, with a teacher row above a student row. Put the two loss calculations to the right of the probability branches and the combined loss farther right. Connectors must be neat and avoid text. Student ordinary probabilities and correct-label loss can occupy a lower row. Use solid blue arrows for forward calculations and the teal dashed return arrow only for the student update.
+
+Below the main diagram, display the exact combined-loss equation in black, clean readable mathematical typography:
+L_KD = α L_CE + (1 − α) T² KL(p_t^(T) || p_s^(T))
+Directly below the equation: "Primary setting: α = 0.25, T = 4"
+In a small but readable footer: "Training uses the FERPlus Training split only" and "Logits z_t and z_s are the models’ raw class scores"
+The face thumbnail is illustrative only, not a claim about which data split that depicted individual belongs to. The actual training pathway uses only Training-split images.
+Constraints: teacher fixed, student trainable, teacher and student use the SAME T for distillation, cross-entropy uses T=1, all eight-class distributions unlabeled numerically, no direct feature transfer, no degradation images, no testing/evaluation metrics, no other hyperparameter table, no imaginary performance results, no decorative clutter, no logos or watermarks. Keep the overall lettering, symbols and numeric values accurate.
+
+Typography revision:
+Edit only the typography of this finished Phase 3 knowledge-distillation diagram.
+Preserve the layout, all text content and numerical values, images, network icons, fill colours, all solid blue arrows and the dashed teal update arrow exactly. The scientific graph is correct.
+Set ALL mathematical lettering and symbols to black sans-serif Arial-style lettering, matching the black Arial typography used by the other labels. Remove the serif/Times-style and italic mathematical fonts currently visible in z_t, z_s, p_t, p_s, y, alpha, T, L_KD, L_CE, softmax, KL, the two arrow weights and the main bottom equation. Preserve readable subscripts and superscripts; use upright sans-serif Greek glyphs. Change mathematical font appearance only, not any formula or math meaning.
+Ensure every text element throughout, including small notes and all parts of equations, is pure black rather than coloured. Keep the title and headings Arial Bold, body Arial Regular.
+Do not change the teacher/student loss pathways, directions, proportions, labels or source photo. No additional labels, no deleted content, no altered equations, no re-layout.

@@ -1,0 +1,2 @@
+model,role,seed,best_epoch,public_validation_accuracy,public_validation_macro_f1,private_test_accuracy,private_test_macro_f1,checkpoint
+"ResNet-50, ImageNet-pretrained",Teacher candidate,42,26,0.8809002813379181,0.7977333147925101,0.873453853472883,0.7500226310519376,artifacts/checkpoints/resnet50_teacher_best.pt

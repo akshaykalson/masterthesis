@@ -1,0 +1,774 @@
+\chapter{Background}
+\label{chap:background}
+
+This chapter introduces the concepts behind facial expression recognition
+(FER) and the evaluation of FER models. It describes convolutional neural
+networks (CNNs) and how they function. It also explains knowledge distillation
+(KD), in which a teacher model guides a student during training. Finally, it
+introduces Gaussian noise, Gaussian blur, and reduced resolution and explains
+the measures used to assess recognition performance.
+
+\section{Facial Expression Recognition}
+\label{sec:background-fer}
+
+Facial expression recognition (FER) is a visual classification task in which an
+image or video of a face is mapped to an expression category.~\cite{li2020deep}
+It is commonly used in affective-computing applications such as
+human--computer interaction, behavioural analysis, and intelligent
+monitoring.~\cite{li2020deep} An important distinction is that an FER model
+observes facial appearance; it does not directly measure a person's internal
+emotional state.~\cite{barrett2019emotional} Its prediction is therefore an
+estimate of an expression label under the assumptions and annotation scheme
+of the training dataset.~\cite{li2020deep,barrett2019emotional}
+
+An image-based FER pipeline normally contains face acquisition, preprocessing,
+feature extraction, and classification.~\cite{li2020deep} Earlier systems
+separated feature engineering from classification, whereas modern deep
+networks learn both stages jointly from data.~\cite{li2020deep} Li and Deng
+organise deep FER systems around these learned representations and identify
+pose, illumination, occlusion, identity variation, and annotation uncertainty
+as persistent challenges in unconstrained settings.~\cite{li2020deep} These
+factors are especially important when the input is captured outside a
+controlled laboratory.~\cite{li2020deep}
+
+\subsection{Expression Classes and Ambiguity}
+\label{subsec:expression-classes}
+
+Many FER systems describe expressions using a fixed set of
+categories.~\cite{li2020deep} Six commonly used categories are happiness,
+sadness, surprise, anger, fear, and disgust, while datasets may also include
+neutral or contempt.~\cite{li2020deep} These names provide a shared vocabulary
+for assigning labels to images.~\cite{li2020deep} They are categories used for
+recognition rather than a complete description of every expression a person
+can display.~\cite{li2020deep} The number and definition of the classes
+therefore depend on the dataset and its annotation scheme.~\cite{li2020deep}
+
+A clear category name does not mean that every image has a clear
+label.~\cite{barsoum2016training} Subtle expressions, shared facial cues, and
+differences in how annotators interpret a face can lead to
+disagreement.~\cite{li2020deep,barsoum2016training} This is
+\emph{annotation ambiguity}: uncertainty about which expression label best
+describes an image.~\cite{barsoum2016training} A single \emph{hard label}
+records only one selected category.~\cite{barsoum2016training} A
+\emph{label distribution} instead records the relative support for several
+categories, for example through the proportions of annotator
+votes.~\cite{barsoum2016training} It can preserve disagreement that would be
+lost when all votes are reduced to one label.~\cite{barsoum2016training}
+
+Class imbalance is a separate difficulty: some expression classes have many
+more images than others.~\cite{win2025cekd} This can leave a model with less
+information from which to learn the less frequent
+expressions.~\cite{win2025cekd} It also affects
+evaluation.~\cite{sklearnEvaluationMetrics} Because every image contributes
+equally to overall accuracy, the most frequent classes contribute most to the
+final score.~\cite{sklearnEvaluationMetrics} Performance for individual
+expressions should therefore be examined alongside macro-F1, which averages
+the F1 scores of all classes with equal weight.~\cite{sklearnEvaluationMetrics}
+Each F1 score accounts for both missed examples of an expression and incorrect
+predictions of that expression.~\cite{sklearnEvaluationMetrics} This helps
+distinguish good overall recognition from good recognition across all
+expression classes.~\cite{sklearnEvaluationMetrics}
+
+Figure~\ref{fig:ferplus-class-examples} illustrates the eight FERPlus expression
+categories.~\cite{barsoum2016training} These labelled examples provide a visual
+reference for the categories, using images and annotations from the two
+datasets introduced next.~\cite{goodfellow2013challenges,barsoum2016training}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.94\textwidth]{background/ferplus-class-examples.png}
+    \caption{Examples of the eight FERPlus expression classes. Each example has
+    unanimous votes for the displayed class in the corresponding FERPlus row.
+    Source: FER2013 images \cite{goodfellow2013challenges} with FERPlus annotations
+    \cite{barsoum2016training}.}
+    \label{fig:ferplus-class-examples}
+\end{figure}
+
+\subsection{FER Datasets: FER2013 and FERPlus}
+\label{subsec:ferplus-background}
+
+An FER dataset pairs facial images with expression annotations so that models
+can be trained and evaluated using a shared collection of examples. FER2013
+and FERPlus are closely related datasets: FERPlus supplies revised annotations
+for the existing FER2013 images
+\cite{goodfellow2013challenges,barsoum2016training}.
+
+FER2013 was introduced for the 2013 facial expression recognition challenge.
+Its images were collected through web searches, cropped to the face, converted
+to grayscale, and resized to $48\times48$ pixels. It uses seven expression
+labels: anger, disgust, fear, happiness, sadness, surprise, and neutral
+\cite{goodfellow2013challenges}. The images were collected outside a controlled
+recording setup and contain differences in pose, illumination, and image
+quality \cite{li2020deep}.
+
+FERPlus, also written as FER+, adds annotations from ten people for each image
+and includes contempt alongside the seven original expression classes
+\cite{barsoum2016training}. It records the number of votes for each category
+instead of retaining only one label. The released annotations also include
+\emph{unknown}, for expressions that cannot be identified, and \emph{non-face},
+for images not recognised as faces. These options describe annotation problems
+and are not additional emotion classes \cite{barsoum2016training}.
+
+Table~\ref{tab:ferplus-example-row} illustrates this annotation format. All ten
+annotators selected \emph{fear} for the example image, and the other categories
+received no votes. Other images may receive votes for several expressions.
+The vote counts therefore describe both the proposed labels and the degree of
+agreement among annotators.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Example FERPlus vote row for image \texttt{fer0033525.png}.}
+    \label{tab:ferplus-example-row}
+    \small
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{lrrrrrrrrrr}
+        \toprule
+        Neutral & Happiness & Surprise & Sadness & Anger & Disgust & Fear & Contempt & Unknown & Non-face \\
+        \midrule
+        0 & 0 & 0 & 0 & 0 & 0 & 10 & 0 & 0 & 0 \\
+        \bottomrule
+    \end{tabular}}
+\end{table}
+
+FERPlus changes the label information, while the underlying images retain
+their original $48\times48$ resolution
+\cite{goodfellow2013challenges,barsoum2016training}. Better annotation can reduce
+uncertainty about the intended expression label, but it cannot restore facial
+detail missing from the image. Label quality and image quality are therefore
+two distinct aspects of a FER dataset.
+
+\section{Deep Models for FER}
+\label{sec:background-models}
+
+Deep FER models learn useful image patterns directly from examples.~\cite{li2020deep} CNNs build
+these patterns through filters that process small neighbourhoods, while vision
+transformers use attention to exchange information between image patches.~\cite{lecun1998gradient,dosovitskiy2021image} The
+following subsections explain these two ways of processing an image. The exact
+teacher and student architectures used in the experiments are described in
+Section~\ref{sec:teacher-student-architectures}.
+
+\subsection{Convolutional Neural Networks}
+\label{subsec:background-cnns}
+
+A convolutional neural network (CNN) learns image patterns through layers of
+filters and uses their responses to classify an image. AlexNet, introduced by
+Krizhevsky et al., provides an example of this structure: five convolutional
+layers are followed by three fully connected layers and a softmax output for
+1,000 object classes.~\cite{krizhevsky2012imagenet} Figure~\ref{fig:cnn-alexnet-architecture}
+shows the original network. Its two horizontal branches divide the work
+between two graphics processing units (GPUs); together, they form one network.
+The architecture is used here to explain CNN operations.~\cite{krizhevsky2012imagenet}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{background/alexnet-architecture.pdf}
+    \caption[AlexNet as an example of a convolutional neural network.]{AlexNet
+    architecture, reproduced from Figure~2 of Krizhevsky et al.
+    \cite{krizhevsky2012imagenet}. The upper and lower branches show the
+    division of computation between two GPUs. The final output contains
+    1,000 ImageNet object classes.}
+    \label{fig:cnn-alexnet-architecture}
+\end{figure}
+
+\textbf{Convolutional layers.}
+A convolutional layer applies learned filters, also called kernels, to small
+regions of its input. Each filter produces a \emph{feature map}, a grid of
+responses showing where its learned pattern is present. The filter moves
+across the input with a chosen \emph{stride}, the distance between successive
+positions.~\cite{krizhevsky2012imagenet} AlexNet's first layer applies 96
+filters of size $11\times11\times3$ with stride 4 to a three-channel image.
+Each filter therefore reads an $11\times11$ region across all three colour
+channels.~\cite{krizhevsky2012imagenet}
+
+Later convolutional layers process the feature maps produced by earlier
+layers. The second layer has 256 filters of spatial size $5\times5$; the
+third, fourth, and fifth use $3\times3$ filters, producing 384, 384, and
+256 maps, respectively.~\cite{krizhevsky2012imagenet} The second, fourth,
+and fifth layers read only the preceding maps stored on the same GPU,
+whereas the third layer reads maps from both GPUs. This explains the
+connections between the two branches in the figure.~\cite{krizhevsky2012imagenet}
+
+\textbf{ReLU activation.}
+An activation function changes a layer's responses before they are passed
+on. AlexNet uses the rectified linear unit (ReLU), defined as
+$f(x)=\max(0,x)$: negative values become zero, while positive values remain
+unchanged.~\cite{krizhevsky2012imagenet} This is a non-linear operation,
+meaning that its output is not simply a fixed multiple of its input.
+The authors found that networks using ReLU learned faster than comparable
+networks using the bounded activation function $\tanh$.~\cite{krizhevsky2012imagenet}
+
+\textbf{Local response normalisation.}
+After the first two convolutional layers and their ReLU operations, AlexNet
+rescales each response using the responses of neighbouring feature maps at
+the same image position. A large response is reduced according to the
+strength of these nearby responses, creating competition between
+maps.~\cite{krizhevsky2012imagenet} The authors used this operation to help
+the network classify unseen images more accurately.~\cite{krizhevsky2012imagenet}
+
+\textbf{Max pooling.}
+Pooling summarises nearby responses within each feature map. AlexNet uses
+max pooling, which keeps the largest response in each $3\times3$ region,
+with stride 2. Because the region is wider than the stride, neighbouring
+pooling regions overlap.~\cite{krizhevsky2012imagenet} These operations
+reduce the spatial size of the maps. They follow the first two response
+normalisation layers and the fifth convolutional layer; no pooling separates
+the third, fourth, and fifth convolutional layers.~\cite{krizhevsky2012imagenet}
+
+\textbf{Fully connected layers and softmax.}
+The fully connected layers combine the responses from the preceding layer:
+each neuron receives input from every neuron in that layer. AlexNet has
+two fully connected hidden layers with 4,096 neurons each, followed by a
+final layer with 1,000 outputs.~\cite{krizhevsky2012imagenet} The softmax
+operation converts the final outputs into a probability distribution over
+the 1,000 object classes. Training increases the probability assigned to
+the correct class.~\cite{krizhevsky2012imagenet}
+
+\textbf{Dropout.}
+To reduce overfitting, where a network learns the training examples too
+closely and performs less well on unseen images, AlexNet applies dropout
+in its first two fully connected layers. During training, each hidden
+neuron's output is set to zero with probability 0.5. The remaining neurons
+must therefore learn useful responses without relying on the same partners
+at every update.~\cite{krizhevsky2012imagenet} In the original implementation,
+all neurons are used at test time and their outputs are multiplied by 0.5.
+This is the training and testing procedure described in the
+paper.~\cite{krizhevsky2012imagenet}
+
+\subsection{ShuffleNetV2 Architecture}
+\label{subsec:background-shufflenet}
+
+Ma et al. proposed ShuffleNetV2 for fast image recognition on resource-limited
+hardware \cite{ma2018shufflenetv2}. They showed that arithmetic counts alone
+do not determine speed: moving data and managing many small operations also
+take time.~\cite{ma2018shufflenetv2} ShuffleNetV2 therefore uses two branches to reuse some features
+while processing others.~\cite{ma2018shufflenetv2}
+
+Figure~\ref{fig:shufflenetv2-units} shows the two ShuffleNetV2 unit types.
+The \emph{standard unit} (c) preserves the height, width, and channel count.~\cite{ma2018shufflenetv2}
+The \emph{downsampling unit} (d) halves the height and width and increases
+the channel count.~\cite{ma2018shufflenetv2} The units are connected in sequence: each stage begins
+with one downsampling unit, followed by several standard units.~\cite{ma2018shufflenetv2} Their
+operations are explained below, followed by their arrangement in the complete
+network in Figure~\ref{fig:shufflenetv2-overview}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.54\textwidth]{background/shufflenetv2-units.png}
+    \caption[ShuffleNetV2 standard and downsampling units.]{ShuffleNetV2
+    standard unit (c) and downsampling unit (d), reproduced from Figure~3 of
+    Ma et al. \cite{ma2018shufflenetv2}. Conv denotes convolution, DWConv
+    depthwise convolution, and Concat joining the channels from the two branches.}
+    \label{fig:shufflenetv2-units}
+\end{figure}
+
+\textbf{Standard unit, block (c).}
+The incoming channels are divided into two equal halves. One half follows an
+identity path, meaning that its values pass through unchanged and require no
+convolution.~\cite{ma2018shufflenetv2} The other half passes through a $1\times1$ convolution, a
+$3\times3$ depthwise convolution, and a second $1\times1$ convolution.~\cite{ma2018shufflenetv2}
+All three use stride 1: the filters move one position at a time. Padding adds
+zeros around the boundary for the $3\times3$ operation so that its output keeps
+the same height and width.~\cite{torchvisionShuffleNetV2}
+
+The two convolution types perform different tasks. A $1\times1$ convolution
+combines values from all channels in the processing branch at the same spatial
+position. It does not directly combine neighbouring positions.~\cite{howard2017mobilenets} A $3\times3$
+depthwise convolution instead combines neighbouring values separately within
+each channel; it does not mix channels.~\cite{howard2017mobilenets} The final $1\times1$ convolution then
+combines the channel information again.~\cite{ma2018shufflenetv2,howard2017mobilenets} For example, when a standard unit
+receives 48 channels, 24 pass through unchanged and 24 enter the processing
+branch.~\cite{ma2018shufflenetv2} Each $1\times1$ filter in that branch reads all 24 channels, whereas
+each depthwise filter reads a $3\times3$ neighbourhood in only one channel.~\cite{howard2017mobilenets}
+Each operation produces 24 channels, so joining the two branches restores the
+original 48 channels.~\cite{ma2018shufflenetv2}
+
+The BN operations in the figure are batch normalisation layers. During
+training, they rescale feature values using statistics from the current batch
+to help keep training stable.~\cite{ioffe2015batch} The ReLU operations replace negative responses
+with zero.~\cite{krizhevsky2012imagenet} After the two branches are joined, channel shuffle reorders the
+channels so that each half of the next standard unit receives information from
+both previous branches.~\cite{ma2018shufflenetv2} This prevents the unchanged and processed features
+from remaining in permanently separate groups.~\cite{ma2018shufflenetv2}
+
+\textbf{Downsampling unit, block (d).}
+Each stage in Figure~\ref{fig:shufflenetv2-overview} is a group of standard
+and downsampling units that process feature maps at a particular
+spatial size. Its first unit performs downsampling so that the following
+standard units process smaller maps.~\cite{ma2018shufflenetv2} The downsampling unit has no channel
+split: both branches receive
+the complete input.~\cite{ma2018shufflenetv2} Each branch contains a $3\times3$ depthwise convolution
+with stride 2, which moves two positions at a time and halves the height and
+width. The $1\times1$ convolutions still use stride 1.~\cite{torchvisionShuffleNetV2} There is no unchanged
+identity path, because both branch outputs must have the same reduced spatial
+size before they can be joined.~\cite{ma2018shufflenetv2} Concatenation and channel shuffle combine
+their outputs.~\cite{ma2018shufflenetv2} In the x0.5 model, this unit also doubles the channel count at
+each stage transition.~\cite{ma2018shufflenetv2} For example, Stage 2 is the group of units immediately
+after the initial convolution and max-pooling layers. Its first unit receives
+the $56\times56\times24$ output of max pooling and produces
+$28\times28\times48$ feature maps.~\cite{ma2018shufflenetv2} The next three standard units process
+these maps without changing their dimensions.~\cite{ma2018shufflenetv2}
+
+\subsection{Vision Transformers}
+\label{subsec:background-transformers}
+
+The Transformer was introduced by Vaswani et al. for sequence modelling in 2017
+\cite{vaswani2017attention}. Its central idea is \emph{attention}: learning how
+strongly different parts of a sequence should contribute when information is
+combined \cite{vaswani2017attention}. Dosovitskiy et al. applied this idea to image classification in the
+Vision Transformer (ViT) \cite{dosovitskiy2021image}.
+Figure~\ref{fig:vit-architecture} shows the general architecture.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.94\textwidth]{background/vit-architecture.png}
+    \caption{Vision Transformer model overview. Reproduced from Figure~1 of
+    Dosovitskiy et al. \cite{dosovitskiy2021image}.}
+    \label{fig:vit-architecture}
+\end{figure}
+
+A ViT divides an image into equal, non-overlapping patches. Each patch is
+converted into a list of learned numerical features called a \emph{token}
+\cite{dosovitskiy2021image}.
+A position vector is added to record where the patch came from, so that similar
+patterns at different locations can be distinguished \cite{dosovitskiy2021image}.
+The original ViT also
+adds a learned \emph{classification token}, which gathers information for the
+final prediction as the sequence passes through the network
+\cite{dosovitskiy2021image}.
+
+The tokens pass through a stack of transformer encoder blocks. Each block
+first uses \emph{self-attention} to exchange information between tokens
+\cite{dosovitskiy2021image}.
+A token produces a \emph{query}, describing the information it seeks; a
+\emph{key}, describing what it contains; and a \emph{value}, carrying the
+information it can share \cite{vaswani2017attention}.
+Comparing queries with keys gives weights that determine how strongly the
+values are combined \cite{vaswani2017attention}.
+This allows a patch near the mouth, for example, to receive information from
+patches near the eyes \cite{dosovitskiy2021image}.
+\emph{Multi-head attention} performs several such comparisons in parallel,
+allowing different relationships to be learned \cite{vaswani2017attention}.
+
+Each block then applies a small neural network, called a multilayer perceptron
+(MLP), to process each token separately \cite{dosovitskiy2021image}.
+Layer normalisation rescales the values within a token to help stabilise
+training \cite{dosovitskiy2021image}. Skip connections add each
+operation's input back to its output, helping information and gradients pass
+through the network \cite{dosovitskiy2021image}.
+After the final block, the classification token is passed
+to a classifier that produces the class scores \cite{dosovitskiy2021image}.
+Thus, CNNs combine nearby responses across successive layers, whereas ViT
+attention can directly connect distant patches within a block
+\cite{dosovitskiy2021image}.
+
+\section{Knowledge Distillation}
+\label{sec:background-kd}
+
+The idea behind knowledge distillation (KD) is to let a smaller model learn from
+a model that has already learned the task well.~\cite{hinton2015distilling} Earlier model-compression work
+showed that the behaviour of a large model could be transferred to a smaller one
+\cite{bucilua2006model}. Hinton et al. later established the widely used KD
+method and teacher--student terminology \cite{hinton2015distilling}. In this
+setting, the larger or stronger model is called the teacher, and the compact
+model that will ultimately be used is called the student.~\cite{mansourian2025survey}
+
+Ordinary classification training gives the student only the correct label.~\cite{hinton2015distilling} For
+an image labelled \emph{fear}, that target says that fear is correct and all
+other classes are incorrect.~\cite{hinton2015distilling} A trained teacher can provide a richer answer.~\cite{hinton2015distilling} It
+may assign the highest probability to fear, a smaller probability to surprise,
+and almost no probability to happiness.~\cite{hinton2015distilling} These smaller probabilities reveal how
+the teacher groups the classes.~\cite{hinton2015distilling} KD uses this extra information as a second form
+of supervision.~\cite{hinton2015distilling} At each training step, the same image is given to the teacher
+and the student.~\cite{hinton2015distilling,mansourian2025survey} The teacher produces its probability pattern, the student
+produces its own pattern, and a distillation loss measures how far apart they
+are.~\cite{hinton2015distilling,mansourian2025survey} Back-propagation then updates only the student: if the student assigns too
+little probability to surprise relative to the teacher, for example, the update
+moves that probability upwards; if it assigns too much probability to an
+unrelated class such as happiness, the update moves it downwards.~\cite{hinton2015distilling} Repeating this
+comparison teaches the student the teacher's relative view of all eight classes,
+while the ordinary label loss still teaches which class is correct.~\cite{hinton2015distilling} KD is
+commonly used to compress a model, improve a compact model, or transfer the
+behaviour of a large model or ensemble into a network that is easier to deploy
+\cite{mansourian2025survey}.
+
+\subsection{Types of Knowledge Distillation}
+\label{subsec:background-kd-schemes}
+
+KD methods can first be grouped by \emph{what} the teacher transfers
+\cite{mansourian2025survey}:
+
+\begin{itemize}
+    \item \textbf{Logit-based distillation} transfers the teacher's final class
+    scores or the probabilities calculated from them.~\cite{hinton2015distilling,mansourian2025survey} For one FER image, the
+    teacher and student each produce the same eight-number output.~\cite{hinton2015distilling,barsoum2016training} The loss
+    compares these two outputs directly, so no internal layers need to match.~\cite{mansourian2025survey}
+    \item \textbf{Feature-based distillation} transfers information from hidden
+    layers.~\cite{mansourian2025survey} For example, the student may be asked to reproduce a teacher map that
+    responds to the eyes or mouth.~\cite{mansourian2025survey} This gives guidance before the final output,
+    but the researcher must choose corresponding layers.~\cite{mansourian2025survey} Different tensor sizes
+    usually require trainable adapter modules.~\cite{mansourian2025survey}
+    \item \textbf{Similarity-based distillation} transfers relationships rather
+    than exact values.~\cite{mansourian2025survey} Instead of copying one hidden map, the student may learn
+    that two fear images should be close to each other and far from a happiness
+    image, or that particular facial regions have a similar relationship in the
+    teacher and student.~\cite{mansourian2025survey}
+\end{itemize}
+
+KD methods can also be grouped by \emph{when} the teacher is trained.~\cite{mansourian2025survey} In
+\textbf{offline distillation}, the teacher is trained first and then frozen while
+the student learns; the teacher is therefore a fixed reference throughout
+student training.~\cite{mansourian2025survey} In \textbf{online distillation}, two or more models are
+trained together and exchange guidance as they improve, so there is no fully
+trained frozen teacher at the start.~\cite{mansourian2025survey} In \textbf{self-distillation}, guidance
+comes from the same model family---for example, from an earlier checkpoint, a
+deeper part of the network, or a previous training stage
+\cite{mansourian2025survey}. These schemes describe when knowledge is obtained
+and who supplies it; logit-, feature-, and similarity-based methods describe
+what information is transferred.~\cite{mansourian2025survey}
+
+\subsection{Hard Labels, Soft Labels, and Temperature}
+\label{subsec:hard-soft-supervision}
+
+Before probabilities are calculated, a classifier produces one raw score for
+each class. These raw scores are called \emph{logits}. Let $\mathbf{z}_t$ denote
+the teacher's eight logits and $\mathbf{z}_s$ the student's eight logits. Their
+temperature-scaled probabilities are calculated as follows
+\cite{hinton2015distilling}:
+
+\begin{equation}
+ p_t^{(T)}(c)=
+ \frac{\exp(z_{t,c}/T)}{\sum_j\exp(z_{t,j}/T)},
+ \qquad
+ p_s^{(T)}(c)=
+ \frac{\exp(z_{s,c}/T)}{\sum_j\exp(z_{s,j}/T)}.
+ \label{eq:background-soft-probabilities}
+\end{equation}
+
+The symbols in Equation~\ref{eq:background-soft-probabilities} have the following
+meanings:
+
+\begin{itemize}
+    \item \textbf{$t$ and $s$:} subscripts identifying the teacher and student,
+    respectively.
+    \item \textbf{$c$ and $j$:} $c$ identifies the expression class whose
+    probability is being calculated. The index $j$ runs over all eight classes
+    when calculating the sum in the denominator.
+    \item \textbf{$z_{t,c}$ and $z_{s,c}$:} the teacher's and student's raw
+    scores, or logits, for class $c$. The terms $z_{t,j}$ and $z_{s,j}$ are the
+    corresponding scores for each class included in the sum.
+    \item \textbf{$T$:} a positive temperature value that controls how strongly
+    the largest score dominates the probabilities. The same $T$ is used for
+    both models. The superscript $(T)$ indicates that the probabilities were
+    calculated at this temperature; it is not a power
+    \cite{hinton2015distilling}.
+    \item \textbf{$\exp$:} the exponential function, which converts each
+    temperature-scaled score, such as $z_{t,c}/T$, into a positive value
+    \cite{hinton2015distilling}.
+    \item \textbf{$\sum_j$:} addition over all classes. Each denominator adds
+    the exponential values for its own model. Dividing by this sum makes that
+    model's eight class probabilities add up to one
+    \cite{hinton2015distilling}.
+    \item \textbf{$p_t^{(T)}(c)$ and $p_s^{(T)}(c)$:} the resulting teacher
+    and student probabilities for class $c$, calculated at temperature $T$
+    \cite{hinton2015distilling}.
+\end{itemize}
+
+Temperature controls how strongly the largest logit dominates. At $T=1$, the
+equation is the normal softmax. A temperature below one makes the distribution
+sharper: the largest probability moves closer to one and the others move closer
+to zero \cite{hinton2015distilling}.
+A temperature above one makes it softer: the largest probability falls
+and the smaller class probabilities become easier to see. If $T$ becomes very
+large, the distribution approaches an equal probability for every class and
+loses useful detail \cite{hinton2015distilling}.
+In FER, a moderate temperature can reveal that a fear image also resembles
+surprise, or that anger resembles disgust \cite{hinton2015distilling}.
+
+The true dataset label is called a \emph{hard label} because it selects one
+class. The teacher probabilities are called \emph{soft labels} because they
+assign some probability to every class. The training loss combines both forms of
+supervision \cite{hinton2015distilling}:
+
+\begin{equation}
+ \mathcal{L}_{\mathrm{KD}}
+ =\alpha\,\mathcal{L}_{\mathrm{CE}}
+ +(1-\alpha)T^2
+ \operatorname{KL}\!\left(
+ \mathbf{p}_t^{(T)}\,\|\,\mathbf{p}_s^{(T)}
+ \right).
+ \label{eq:background-kd-objective}
+\end{equation}
+
+Here, $\mathcal{L}_{\mathrm{KD}}$ is the total loss used to update the student.
+The cross-entropy term $\mathcal{L}_{\mathrm{CE}}$ compares the student's normal
+prediction with the true FERPlus label. It becomes smaller when the student puts
+more probability on the correct class. The KL term is the Kullback--Leibler
+divergence. It compares the complete softened teacher distribution
+$\mathbf{p}_t^{(T)}$ with the softened student distribution
+$\mathbf{p}_s^{(T)}$; it is zero when the two distributions match and grows as
+they differ \cite{hinton2015distilling}.
+
+The parameter $\alpha$ decides how much weight is given to the hard-label
+cross-entropy, while $1-\alpha$ gives the weight of the teacher signal. A larger
+$\alpha$ makes training rely more on the dataset label; a smaller $\alpha$
+makes it follow the teacher more strongly. Dividing logits by $T$ also changes
+the size of the gradients, so the KL term is multiplied by $T^2$ to keep its
+training influence on a comparable scale \cite{hinton2015distilling}. This
+section introduces the loss formulation; Section~\ref{subsec:distillation-scheme}
+describes its implementation for the ViT--ShuffleNet pair, followed by the
+evaluated temperatures and loss weights in Section~\ref{subsec:kd-settings}.
+
+\section{Robustness to Degraded Inputs}
+\label{sec:background-robustness}
+
+Image degradation changes the visual information available to a recognition
+model. Noise adds unwanted brightness variations, blur makes edges less sharp,
+and reduced resolution leaves fewer pixels to describe the image
+\cite{dodge2016imagequality,lo2024lowresolution}. Such changes can make facial
+expressions harder to distinguish because small but useful details become
+unclear \cite{lo2024lowresolution}. Robustness describes how well a model
+maintains recognition performance when the image conditions change
+\cite{hendrycks2019benchmarking}.
+
+Robustness evaluation compares performance on images without added degradation
+with performance under defined changes in image quality. Testing several types
+and strengths of degradation shows which conditions cause recognition to
+deteriorate \cite{hendrycks2019benchmarking}. A model can respond differently
+to noise and blur, so good performance under one condition does not establish
+the same performance under another \cite{dodge2016imagequality}.
+
+For the equations below, let $\mathbf{x}\in[0,1]^{H\times W}$ represent a
+grayscale image with $H$ rows and $W$ columns. Pixel intensities are expressed
+on a scale where 0 is black and 1 is white; $\widetilde{\mathbf{x}}$ denotes
+the modified image. This notation provides a common scale for describing
+changes to pixel values \cite{szeliski2011computer}.
+
+\subsection{Additive White Gaussian Noise}
+\label{subsec:background-awgn}
+
+Additive white Gaussian noise (AWGN) models unwanted image variations by adding
+random values to the pixels. The Gaussian distribution is a symmetric,
+bell-shaped distribution in which values near the mean occur more often than
+values far from it \cite{szeliski2011computer}. In the common AWGN model, the
+noise samples are independent, have zero mean, and have the same variance at
+every position. The term \emph{white} describes the absence of correlation
+between different pixel positions \cite{szeliski2011computer}. Adding Gaussian
+noise is a common way to study how recognition changes when pixel information
+is disturbed \cite{dodge2016imagequality}.
+
+For pixel values restricted to $[0,1]$, a clipped version of this additive
+model can be written as follows \cite{szeliski2011computer}:
+
+\begin{equation}
+ \widetilde{\mathbf{x}}
+ =\operatorname{clip}(\mathbf{x}+\boldsymbol{\epsilon},0,1),
+ \qquad
+ \epsilon_{ij}\sim\mathcal{N}(0,\sigma_n^2).
+ \label{eq:background-awgn}
+\end{equation}
+
+Here, $x_{ij}$ is the original intensity at row $i$ and column $j$, and
+$\epsilon_{ij}$ is the noise value added at that position. The array
+$\boldsymbol{\epsilon}$ contains all these noise values
+\cite{szeliski2011computer}. A positive value increases the pixel intensity,
+while a negative value decreases it, before the result is limited to the valid
+range \cite{szeliski2011computer}.
+
+The notation $\mathcal{N}(0,\sigma_n^2)$ specifies a Gaussian distribution
+with mean zero and variance $\sigma_n^2$. Zero mean makes positive and negative
+noise values equally likely \cite{szeliski2011computer}. The standard
+deviation $\sigma_n$ controls the typical size of the changes: larger values
+produce stronger noise. The variance is its square, which is why the second
+parameter is written as $\sigma_n^2$ \cite{szeliski2011computer}.
+
+The noise values themselves are not restricted to $[0,1]$. The operation
+$\operatorname{clip}(\cdot,0,1)$ limits the resulting image intensities:
+values below 0 become 0, and values above 1 become 1
+\cite{szeliski2011computer}. The number of pixels stays the same, but their
+brightness pattern is disturbed. Strong noise can therefore obscure image
+features used for recognition \cite{dodge2016imagequality}.
+
+\subsection{Gaussian Blur}
+\label{subsec:background-blur}
+
+Gaussian blur makes an image less sharp by replacing each pixel with a weighted
+average of nearby pixel values. Sudden changes from dark to bright become
+smoother, so edges and fine textures become less distinct
+\cite{szeliski2011computer}. This loss of detail can weaken the visual
+information available to a recognition model \cite{dodge2016imagequality}.
+
+The weights are arranged in a small grid called a \emph{kernel}. Its centre
+receives the greatest weight, and the weights decrease with distance according
+to a Gaussian curve \cite{szeliski2011computer}. The standard deviation
+$\sigma_b>0$, measured in pixels, controls how widely the weights are spread.
+For a finite square kernel, the integer radius $r$ is the number of pixel positions
+included on each side of the centre, giving a size of
+$(2r+1)\times(2r+1)$ \cite{szeliski2011computer}. Normalised weights and the
+resulting blurred values can be expressed as follows
+\cite{szeliski2011computer}:
+
+\begin{equation}
+ \begin{aligned}
+  G_{\sigma_b}(u,v)
+  &=\frac{\exp\!\left(-\frac{u^2+v^2}{2\sigma_b^2}\right)}
+  {\displaystyle\sum_{a=-r}^{r}\sum_{b=-r}^{r}
+   \exp\!\left(-\frac{a^2+b^2}{2\sigma_b^2}\right)}, \\
+  \widetilde{x}_{ij}
+  &=\sum_{u=-r}^{r}\sum_{v=-r}^{r}
+  G_{\sigma_b}(u,v)x_{i-u,j-v}.
+ \end{aligned}
+ \label{eq:background-gaussian-blur}
+\end{equation}
+
+Here, $i$ and $j$ identify the row and column of the output pixel. The offsets
+$u$ and $v$ run from $-r$ to $r$ and identify the neighbouring input values
+$x_{i-u,j-v}$ \cite{szeliski2011computer}. The quantity $u^2+v^2$ is the
+squared distance from the kernel centre, and $G_{\sigma_b}(u,v)$ is the weight
+assigned to that position. The value $\widetilde{x}_{ij}$ is the weighted sum
+that replaces the original pixel \cite{szeliski2011computer}.
+
+The indices $a$ and $b$ in the denominator run over the same square of kernel
+positions. The two sums together add all the unscaled Gaussian weights; dividing by this
+total makes the final weights sum to one \cite{szeliski2011computer}.
+A region with constant brightness therefore keeps that brightness after
+filtering. Near image boundaries, the calculation also needs a rule for values
+outside the image, such as extending its edge values
+\cite{szeliski2011computer}.
+
+Increasing $\sigma_b$ spreads the averaging over a wider area, provided that
+the kernel is large enough to cover that spread. The result is stronger
+smoothing and greater loss of fine detail \cite{szeliski2011computer}.
+Gaussian blur combines existing pixel values through fixed weights, whereas
+AWGN adds random changes to them. These different effects help explain why the
+two degradations are examined separately in recognition studies
+\cite{dodge2016imagequality}.
+
+\subsection{Reduced Resolution}
+\label{subsec:background-resolution}
+
+Image resolution describes how many pixels represent an image. When the same
+face is represented by fewer pixels, small facial features become harder to
+separate. Low-resolution FER is therefore challenging even when the broad
+outline of the face remains visible \cite{lo2024lowresolution}.
+Different detailed faces can produce similar low-resolution images, increasing
+uncertainty about the expression \cite{lo2024lowresolution}.
+
+Reducing the number of rows and columns is called \emph{downsampling}. Before
+this reduction, rapid pixel-to-pixel variations can be smoothed to prevent
+them from becoming false patterns, such as jagged edges or repeated stripes.
+These false patterns are called \emph{aliasing}, and the smoothing used to
+reduce them is called \emph{antialiasing} \cite{szeliski2011computer}.
+This filtering helps avoid misleading patterns, but the smaller pixel grid
+still cannot retain all the original image detail \cite{szeliski2011computer}.
+
+\emph{Upsampling} increases the number of rows and columns. Interpolation
+estimates the additional pixel values from the available samples. For example,
+bicubic interpolation uses smooth cubic curves in the horizontal and vertical
+directions to combine nearby pixel values \cite{szeliski2011computer}.
+These curves use polynomial expressions with powers up to three. Enlarging a
+low-resolution image can make it easier to display or process, but ordinary
+interpolation does not recover the facial detail discarded during
+downsampling \cite{szeliski2011computer,lo2024lowresolution}.
+
+\section{Evaluation Metrics}
+\label{sec:background-evaluation}
+
+The evaluation measures both overall prediction quality and performance on
+individual expressions. This is important because FERPlus contains many more
+images of some expressions than others. The same measures are applied to clean
+images and to each degradation level.
+
+\noindent\textbf{Accuracy.}
+Accuracy is the fraction of all evaluated images that are classified correctly.
+Let $N$ be the number of evaluated images and $TP_c$ the number of correctly
+recognised images belonging to expression class $c$. For the eight FERPlus
+classes,
+
+\begin{equation}
+ \mathrm{Accuracy}
+ =\frac{\text{number of correct predictions}}{N}
+ =\frac{\sum_{c=1}^{8}TP_c}{N}.
+ \label{eq:background-accuracy}
+\end{equation}
+
+\noindent\textbf{Precision and recall.}
+These measures examine one expression class at a time. For class $c$, a true
+positive ($TP_c$) is an image of class $c$ correctly predicted as $c$. A false
+positive ($FP_c$) is an image of another expression incorrectly predicted as
+$c$. A false negative ($FN_c$) is an image of class $c$ incorrectly predicted
+as something else.
+
+Precision asks: of all images predicted as class $c$, how many actually belong
+to that class? Recall asks: of all images that truly belong to class $c$, how
+many did the model recognise? They are calculated as
+
+\begin{equation}
+ \mathrm{precision}_c=\frac{TP_c}{TP_c+FP_c},\qquad
+ \mathrm{recall}_c=\frac{TP_c}{TP_c+FN_c}.
+ \label{eq:background-class-metrics}
+\end{equation}
+
+For example, high precision for fear means that most images predicted as fear
+really show fear. High recall for fear means that the model finds most of the
+fear images, rather than labelling them as another expression. A model can have
+high precision but low recall if it predicts fear correctly on only a few
+images and misses many other fear examples. Both measures are therefore needed.
+
+\noindent\textbf{Class-wise F1-score.}
+The F1-score combines precision and recall for one class. It is their harmonic
+mean, an average that is pulled down when either value is low:
+
+\begin{equation}
+ F1_c=\frac{2\,\mathrm{precision}_c\,\mathrm{recall}_c}
+ {\mathrm{precision}_c+\mathrm{recall}_c}.
+ \label{eq:background-class-f1}
+\end{equation}
+
+A high F1-score therefore requires the model both to find the class's images
+and to avoid assigning other expressions to that class.
+
+\noindent\textbf{Macro-F1-score.}
+Macro-F1 is the arithmetic mean of the eight class-wise F1-scores:
+
+\begin{equation}
+ F1_{\mathrm{macro}}
+ =\frac{1}{8}\sum_{c=1}^{8}F1_c.
+ \label{eq:background-macro-f1}
+\end{equation}
+
+Each expression contributes equally, regardless of how many images it has.
+Performance on a rare expression such as contempt therefore has the same weight
+as performance on a frequent expression such as happiness. Accuracy summarises
+correct predictions across all images, whereas macro-F1 summarises class-wise
+performance without giving frequent expressions more weight. Reporting both
+helps reveal when a higher overall accuracy is not accompanied by better
+recognition across the expression classes.
+
+Per-class precision, recall, and F1 identify which expressions improve or
+deteriorate. Confusion matrices add detail by showing how often each true
+expression is predicted as each possible expression. If a metric has a zero
+denominator, the evaluation implementation assigns it a value of zero rather
+than leaving it undefined.
+
+\section{Summary}
+\label{sec:background-boundary}
+
+This chapter introduced the concepts needed to study FER under changing image
+quality. It explained how expression labels, annotation ambiguity, and class
+imbalance affect learning and evaluation
+\cite{li2020deep,barsoum2016training,win2025cekd}. It then outlined the CNN and
+transformer models relevant to this thesis. CNNs learn visual patterns through
+local filters, while vision transformers use attention to combine information
+from image patches \cite{bodapati2022fernet,dosovitskiy2021image}. The chapter
+also introduced knowledge distillation, in which a teacher guides a student
+during training \cite{hinton2015distilling,mansourian2025survey}.
+
+The discussion of noise, blur, and reduced resolution showed how image
+degradation can weaken the information available for recognition
+\cite{dodge2016imagequality,lo2024lowresolution}. Accuracy, class-wise measures,
+and macro-F1 were introduced to assess both overall recognition and performance
+for individual expressions. These concepts support the following literature
+review and the experimental choices explained in the Methodology chapter. The
+next chapter reviews existing FER models, distillation methods, and robustness
+studies, bringing together the evidence to identify the research gap addressed
+by this thesis.

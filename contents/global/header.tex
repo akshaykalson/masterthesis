@@ -1,0 +1,218 @@
+% Copyright (C)  2013 Jana Traue (jana.traue[at]tu-cottbus.de)
+%
+% Permission is granted to copy, distribute and/or modify this document
+% under the terms of the GNU Free Documentation License, Version 1.3
+% or any later version published by the Free Software Foundation;
+% with no Invariant Sections, no Front-Cover Texts, and no Back-Cover Texts.
+% A copy of the license is included in the file entitled "LICENSE".
+%
+% ==============================================================================
+% LATEX header file
+% ==============================================================================
+%
+% ==============================================================================
+% document class
+% ==============================================================================
+
+%
+%
+% ==============================================================================
+% include packages
+% ==============================================================================
+%
+% support for choosing language
+\usepackage{comment}
+\includecomment{en}
+\excludecomment{de}
+%\excludecomment{en}
+%\includecomment{de}
+%
+% ------------------------------------------------------------------------------
+% a couple of latex fixes
+\usepackage{fixltx2e}
+\usepackage{helvet}
+%
+% ------------------------------------------------------------------------------
+% character encoding and fonts for the document
+%\usepackage[latin1]{inputenc}	% ansi coding - for english
+\usepackage[utf8]{inputenc}
+% Uncomment to use it under Windows properly
+%\usepackage[utf8x]{inputenc}	    % ansi coding - for english
+%\usepackage[T1]{fontenc}		% t1 fonts
+%\usepackage[T1]{url}			% web adresses with t1 style
+%\urlstyle{tt}					% web adresses in tt-style
+%\usepackage{lmodern}
+%
+% ------------------------------------------------------------------------------
+% packages for layout
+\usepackage{microtype}
+\usepackage{setspace}			% support different line spacings
+\usepackage{multicol}			% support multiple columns
+%\usepackage[section]{placeins}	% insert floatbarriers before each section
+\usepackage{ellipsis}			% corrects wrong spaces after dots
+\usepackage{enumerate}
+\usepackage{float}
+
+%
+% ------------------------------------------------------------------------------
+% language localisation and quotes depending on language
+\begin{de}
+    \usepackage[ngerman]{babel}			% german with new ortography
+\end{de}
+\begin{en}
+    \usepackage[english, UKenglish]{babel}	% english language
+\end{en}
+%
+% ------------------------------------------------------------------------------
+% bibliography
+\usepackage[square, comma, sort, numbers]{natbib}	% support for different bib styles
+\usepackage{bibgerm}                        % support for geman bibs
+\setlength{\bibsep}{1.0\baselineskip}		% adjust spacing of entries for natbib
+%
+% ------------------------------------------------------------------------------
+% qoutes
+\usepackage[english=american]{csquotes}		% american style qoutes
+%
+% ------------------------------------------------------------------------------
+% mathematical
+\usepackage{amsmath}
+\usepackage{amsfonts}
+%
+% ------------------------------------------------------------------------------
+% pdf creation
+\usepackage[%
+	pdftitle={Investigating the Impact of Knowledge Distillation on Robustness in Facial Expression Recognition under Degraded Inputs},%
+	pdfsubject={Master Thesis},%
+	pdfauthor={Akshay Kalson},%
+	pdfkeywords={facial expression recognition, knowledge distillation, robustness, degraded inputs, FERPlus},%
+    pdfcreator={LaTeX with hyperref and KOMA-Script},   %
+	colorlinks,								            %
+	urlcolor=black,							            %
+	citecolor=black,							            %
+	linkcolor=black,							            %
+	breaklinks=true,						            %
+	pdfpagemode=UseOutlines,				            %
+	plainpages=false,						            %
+	pdfpagelabels,							            %
+	bookmarksnumbered,						            %
+	pdfstartview=FitV,						            %
+	pdfpagelayout=SinglePage,				            %
+	pdfdisplaydoctitle=true					            %
+]{hyperref}
+%
+% ------------------------------------------------------------------------------
+% graphics
+\usepackage{color}
+\usepackage{graphicx}
+\usepackage{subfig}
+\usepackage{flafter}	% never insert figure before the reference
+\usepackage{tikz}
+\usetikzlibrary{positioning,shapes,chains,snakes,fit,matrix}
+\usepackage{bytefield}  % for painting byte and bit fields
+%
+% ------------------------------------------------------------------------------
+% acronyms
+% The acronym list is curated from the thesis, whose text uses plain acronyms.
+\usepackage[nohyperlinks]{acronym}
+%
+% ------------------------------------------------------------------------------
+% listings
+\usepackage{moreverb}		% include listings
+\usepackage{listings}		% include listings
+%
+% ------------------------------------------------------------------------------
+% tables 
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{arydshln}   % gestrichelte Linien in Tabellen
+\usepackage{booktabs}   % toprule, midrule in Tabellen
+%
+% ==============================================================================
+% settings
+% ==============================================================================
+%
+\definecolor{LinkColor}{rgb}{0,0,0.5}
+\definecolor{CustomColorDark}{rgb}{0,0.38,0.55}
+\definecolor{CustomColorLight}{rgb}{1, 1, 1}
+\definecolor{CustomColorLightBackground}{rgb}{0.9,0.9,0.86}
+%
+\setcapindent{1em}		% line break for figure descriptions
+\pagestyle{headings}	% headers with page title
+\linespread{1.25}		% line spreading
+\typearea[current]{last}		% recalculate type area
+%
+%%LaTeX's figure placement algorithm is quite biased in favor of putting figures on a page by themselves, instead of on the top of a page with some text below it. Often, the result is esthetically unappealing (to be polite). Fortunately, the parameters of the algorithm can be changed. The main problem is that LaTeX per default only allows a part of the top of a text-page (70%) to contain figures, and requires at least 20% of a page to be text when text and figures share a page. These parameters should be set to more reasonable values, for example 85% and 10%.
+%\renewcommand{\topfraction}{0.85}
+%\renewcommand{\textfraction}{0.1}
+%%
+%%This helps, but sometimes LaTeX puts a figure on a page by itself, although it would fit perfectly well on the top of a page. This happens when the figure will not fit on the page where it was defined. LaTeX then attempts to put it on a figures-only page before it attempts to put it at the top of the next page. A page may contain figures alone if the figure(s) use at least half the page. To prevent half-empty pages this limit should probably be increased to around 75%.
+%%Be careful not to make \floatpagefraction larger than \topfraction, then you risk to produce a figure that can neither go on the top of a text page, nor on a page by itself. If that happens, the figure and all later figures will be postponed until next time a \clearpage is executed (typically at the end of a chapter or the end of the document). This will also happen if a figure is too large to fit on a page.
+%\renewcommand{\floatpagefraction}{0.75}
+%%LaTeX's figure placement algorithm is quite biased in favor of putting figures on a page by themselves, instead of on the top of a page with some text below it. Often, the result is esthetically unappealing (to be polite). Fortunately, the parameters of the algorithm can be changed. The main problem is that LaTeX per default only allows a part of the top of a text-page (70%) to contain figures, and requires at least 20% of a page to be text when text and figures share a page. These parameters should be set to more reasonable values, for example 85% and 10%.
+%\renewcommand{\topfraction}{0.85}
+%\renewcommand{\textfraction}{0.1}
+%
+%%This helps, but sometimes LaTeX puts a figure on a page by itself, although it would fit perfectly well on the top of a page. This happens when the figure will not fit on the page where it was defined. LaTeX then attempts to put it on a figures-only page before it attempts to put it at the top of the next page. A page may contain figures alone if the figure(s) use at least half the page. To prevent half-empty pages this limit should probably be increased to around 75%.
+%%Be careful not to make \floatpagefraction larger than \topfraction, then you risk to produce a figure that can neither go on the top of a text page, nor on a page by itself. If that happens, the figure and all later figures will be postponed until next time a \clearpage is executed (typically at the end of a chapter or the end of the document). This will also happen if a figure is too large to fit on a page.
+\renewcommand{\floatpagefraction}{0.75}
+%
+% ------------------------------------------------------------------------------
+% captions
+%
+\usepackage{caption}
+%
+% ------------------------------------------------------------------------------
+% listings
+%
+\definecolor{javared}{rgb}{0.6,0,0} % for strings
+\definecolor{javagreen}{rgb}{0.25,0.5,0.35} % comments
+\definecolor{javapurple}{rgb}{0.5,0,0.35} % keywords
+\definecolor{javadocblue}{rgb}{0.25,0.35,0.75} % javadoc
+%
+\lstloadlanguages{C++}
+%
+% new keywords for EMMA
+\lstdefinelanguage[EMMA]{C++}%
+    []{C++}
+{%
+    morekeywords={%
+        apply, applyUnscheduled,
+        map, mapUnscheduled,
+        reduce, reduceUnscheduled,
+        m2f
+    }%
+}
+%
+%
+%
+% ------------------------------------------------------------------------------
+% todo notes 
+%
+\usepackage[colorinlistoftodos]{todonotes}
+%\setlength{\marginparwidth}{2cm}
+
+%
+% ==============================================================================
+% custom commands
+% ==============================================================================
+%
+%
+% ------------------------------------------------------------------------------
+% for source code
+%
+\newcommand{\package}[1]{\textbf{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+%
+% \EMMA wird im Text durch EMMA ersetzt
+% Im normalen Text muss ein Leerzeichen folgen, es sei denn es ist das letzte
+% Wort vor einem Satzzeichen. Dass dies richtig erkannt wird, macht das xspace.
+\newcommand{\EMMA}{\ac{EMMA}\xspace}
+%
+%
+% ==============================================================================
+% hyphenations
+% ==============================================================================
+%
+\hyphenation{video-conference-system super-user}
+\hyphenation{meta-model}
+%

@@ -1,0 +1,1139 @@
+\chapter{Experimental Results and Analysis}
+\label{ch:results}
+
+This chapter presents the performance results of the facial expression
+recognition experiments. It compares the ViT-B/16 teacher, the ShuffleNetV2 x0.5
+student trained from scratch, and the student trained with knowledge
+distillation. The results show whether distillation improves the student's
+performance on clean FERPlus images and whether this benefit remains under
+Gaussian noise, Gaussian blur, and reduced resolution.
+
+Accuracy and macro F1 describe overall performance, while class-wise results
+show which emotions improve or become harder to recognise. Accuracy measures
+the share of correct predictions. Macro F1 accounts for missed examples and
+incorrect emotion assignments, giving all eight emotions equal importance.
+
+The primary KD setting uses ViT-B/16 as the teacher, ShuffleNetV2 x0.5 as the
+student, temperature $T=4$, and a correct-label weight of $\alpha=0.25$.
+Section~\ref{sec:model-selection} explains the choice of these settings.
+Unless stated otherwise, scores are means of three matched training runs.
+
+Results for the additional temperature and label-weight settings are included
+as a limited sensitivity check to place the primary KD comparison in context.
+The discussion identifies the highest scores among the tested settings.
+Optimising these parameters or establishing why changes in them affect
+performance is outside the scope of this thesis.
+
+\section{Overview of the Experimental Results}
+\label{sec:results-overview}
+
+Table~\ref{tab:results-overview} gives a first view of the complete result
+pattern. It shows the clean condition and the strongest tested level from each
+degradation family. The full set of severity levels is reported in the later
+sections.
+
+\begin{table}[H]
+    \centering
+    \caption{Overview of the primary results. All values are percentages and
+    show the mean of three runs.}
+    \label{tab:results-overview}
+    \small
+    \begin{tabular}{lrrrrrr}
+        \toprule
+        & \multicolumn{2}{c}{ViT teacher} &
+          \multicolumn{2}{c}{Scratch ShuffleNet} &
+          \multicolumn{2}{c}{\shortstack{KD ShuffleNet\\($\alpha=0.25$, $T=4$)}} \\
+        \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+        Condition & Acc. & Macro F1 & Acc. & Macro F1 & Acc. & Macro F1 \\
+        \midrule
+        Clean & 86.38 & 73.16 & 81.00 & 66.48 & 82.37 & 62.02 \\
+        Noise $\sigma=25$ & 59.18 & 37.56 & 50.97 & 28.40 & 47.39 & 24.47 \\
+        Blur $\sigma=2.0$ & 50.45 & 24.49 & 43.52 & 18.06 & 46.39 & 19.64 \\
+        Resolution $12\times12$ & 50.08 & 24.48 & 46.61 & 21.08 & 48.24 & 21.67 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Three broad findings can be seen in these selected conditions.
+
+\begin{itemize}
+    \item The ViT teacher has the highest accuracy and macro F1 in every clean
+    and degraded condition. The large teacher therefore remains a useful upper
+    reference throughout the experiment.
+
+    \item On clean images, the primary KD ShuffleNet increases accuracy from
+    $81.00\%$ to $82.37\%$, while macro F1 decreases from $66.48\%$ to
+    $62.02\%$. The student therefore makes more correct predictions overall in
+    this condition, but its performance is less balanced across the eight
+    emotions.
+
+    \item At the strongest blur and reduced-resolution settings shown here, KD
+    improves both accuracy and macro F1. At the strongest noise setting, both
+    scores are lower. The effect of KD therefore depends on the type of image
+    damage.
+\end{itemize}
+
+The combination of higher overall accuracy and poorer results for some rare
+emotions has also been discussed in FER distillation research. Win et al.
+state that ``traditional KD tends to favor majority classes in
+imbalanced FER datasets'' \cite{win2025cekd}. Their class-wise FERPlus results
+also include classes that become worse after distillation even when the overall
+score increases. The same caution is relevant here: the primary KD student
+often gains accuracy, while its macro F1 and some rare-class scores decline.
+
+The result is therefore not that knowledge distillation always improves the
+student. The more precise result is that its effect depends on the image
+degradation and on the metric used to judge performance.
+
+\section{Results on Clean FERPlus Images}
+\label{sec:results-clean}
+
+The clean-image results establish the reference performance before noise,
+blur, or reduced resolution is introduced. They compare the teacher, the
+scratch student, and the distilled students on the original FERPlus test images.
+
+\subsection{Overall Clean-Image Performance}
+\label{subsec:clean-overall}
+
+The primary KD setting reaches an accuracy of $82.37\%$, compared with
+$81.00\%$ for the scratch student. The mean improvement is 1.36 percentage
+points.
+
+Macro F1 moves in the opposite direction. It decreases from $66.48\%$ to
+$62.02\%$, a mean change of $-4.46$ points. This is not a
+contradiction. Accuracy counts every image equally, so the large neutral and
+happiness classes strongly influence it. Macro F1 gives the small classes the
+same importance as the large classes. The class-level results below show which
+emotions create this difference.
+
+Figures~\ref{fig:clean-temperature-accuracy}
+and~\ref{fig:clean-temperature-macro-f1} compare the scratch student with the
+six KD settings: $\alpha\in\{0.25,0.50\}$ and $T\in\{2,4,8\}$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{results/clean_temperature_accuracy.pdf}
+    \caption{Clean FERPlus accuracy for the scratch ShuffleNetV2 and six
+    ViT-B/16-to-ShuffleNetV2 KD variants. The KD models use alpha weights of
+    $0.25$ and $0.50$ and temperatures of 2, 4, and 8. Each point is the mean
+    across three training runs.}
+    \label{fig:clean-temperature-accuracy}
+\end{figure}
+
+Figure~\ref{fig:clean-temperature-accuracy} shows that all six distilled models
+are more accurate than the scratch student. Their accuracy ranges from
+$81.88\%$ to $83.11\%$, compared with $81.00\%$ for training from scratch.
+The accuracy benefit therefore appears across all the tested KD settings.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{results/clean_temperature_macro_f1.pdf}
+    \caption{Clean FERPlus macro F1 for the scratch ShuffleNetV2 and six
+    ViT-B/16-to-ShuffleNetV2 KD variants. The KD models use alpha weights of
+    $0.25$ and $0.50$ and temperatures of 2, 4, and 8. Each point is the mean
+    across three training runs.}
+    \label{fig:clean-temperature-macro-f1}
+\end{figure}
+
+Figure~\ref{fig:clean-temperature-macro-f1} shows that every distilled model
+has lower macro F1 than the scratch student. The KD scores range from
+$61.46\%$ to $65.72\%$, all below the scratch score of $66.48\%$.
+Distillation therefore improves overall accuracy but lowers performance when
+the eight emotions receive equal weight. The next subsection provides the
+numerical comparison of the tested settings.
+
+\subsection{Comparison of KD Settings on Clean Images}
+\label{subsec:clean-temperature}
+
+Table~\ref{tab:clean-all-settings} compares clean-image accuracy and macro F1
+for the teacher, the scratch student, and all six KD settings.
+
+\begin{table}[H]
+    \centering
+    \caption{Clean FERPlus results for the teacher, scratch student, and all
+    ViT-to-ShuffleNet KD settings. Each value is a percentage averaged across
+    the three matched training runs.}
+    \label{tab:clean-all-settings}
+    \begin{tabular}{lcc}
+        \toprule
+        Model or setting & Accuracy & Macro F1 \\
+        \midrule
+        ViT-B/16 teacher & 86.38 & 73.16 \\
+        Scratch ShuffleNet & 81.00 & 66.48 \\
+        \midrule
+        KD: $\alpha=0.25$, $T=2$ & 81.95 & 65.19 \\
+        \textbf{KD: $\alpha=0.25$, $T=4$ (primary)} &
+        $\mathbf{82.37}$ & $\mathbf{62.02}$ \\
+        KD: $\alpha=0.25$, $T=8$ & 82.76 & 61.46 \\
+        KD: $\alpha=0.50$, $T=2$ & 81.88 & 65.72 \\
+        KD: $\alpha=0.50$, $T=4$ & 82.73 & 64.40 \\
+        KD: $\alpha=0.50$, $T=8$ & 83.11 & 64.46 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Among the tested KD settings, the highest clean accuracy is $83.11\%$ at
+$\alpha=0.50$ and $T=8$. The highest KD macro F1 is $65.72\%$ at
+$\alpha=0.50$ and $T=2$, still below the scratch student's $66.48\%$.
+The highest accuracy and macro F1 therefore occur at different KD settings.
+
+\subsection{Clean-Image Class Analysis}
+\label{subsec:clean-classes}
+
+Figure~\ref{fig:clean-confusion} shows confusion matrices with each row
+expressed as percentages. A confusion matrix first counts predictions for each
+combination of true and predicted emotion. Here, each count is divided by the
+number of test images of its true emotion, so every row adds to $100\%$.
+The diagonal entry is therefore that emotion's recall: the share of its images
+classified correctly. The other entries show which incorrect emotions were
+predicted. The separate class-wise heatmaps report F1, which also accounts for
+images from other classes incorrectly assigned to an emotion.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{results/clean_primary_confusion.pdf}
+    \caption{Confusion matrices on clean FERPlus PrivateTest images. Values are
+    percentages averaged across the three training runs.}
+    \label{fig:clean-confusion}
+\end{figure}
+
+All three models recognise neutral, happiness, and surprise most reliably.
+KD improves recall for these classes over the scratch student, but more often
+misclassifies disgust as anger and contempt as neutral.
+
+Figure~\ref{fig:clean-gain-loss} directly compares the KD student with the
+scratch student. For each emotion, F1 is calculated separately for each model
+and training seed. The first eight columns show the KD-minus-scratch F1
+differences averaged across seeds 42, 43, and 44. The final two columns show
+the changes in overall accuracy and macro-F1. Before rounding, the average of
+the eight emotion-wise F1 changes equals the macro-F1 change. Blue cells
+indicate improvements and red cells indicate losses.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{results/clean_primary_gain_loss.pdf}
+    \caption{Primary KD ShuffleNet minus scratch ShuffleNet on clean images.
+    The primary KD setting uses $\alpha=0.25$ and $T=4$. The first eight
+    columns show class-wise F1 change; the final columns show accuracy and macro
+    F1 change. Values are percentage-point changes averaged across the three
+    matched training runs.}
+    \label{fig:clean-gain-loss}
+\end{figure}
+
+The distilled student improves F1 for neutral, happiness, surprise, sadness,
+and anger by 1.35, 2.09, 1.25, 0.90, and 0.12 percentage points, respectively.
+In contrast, F1 falls by 3.47 points for fear, 15.67 points for disgust, and
+22.22 points for contempt. The two largest losses therefore occur for disgust
+and contempt, which are also the two smallest PrivateTest classes.
+
+Table~\ref{tab:clean-class-f1} explains the lower macro F1. The KD student has
+higher F1 for the five largest classes, but lower F1 for fear, disgust, and
+contempt. Disgust contains only 18 test images and contempt only 16. Macro F1
+still gives each of these classes one eighth of the final score. A large change
+in either rare class can therefore move macro F1 considerably, even though it
+changes overall accuracy very little.
+
+\begin{table}[H]
+    \centering
+    \caption{Clean-image F1 by emotion. All F1 values are percentages averaged
+    across the three training runs. The primary KD ShuffleNet uses
+    $\alpha=0.25$ and $T=4$. The final column is the percentage-point change
+    from scratch to this KD setting.}
+    \label{tab:clean-class-f1}
+    \small
+    \begin{tabular}{lrrrrr}
+        \toprule
+        Emotion & Test images & ViT teacher F1 & Scratch F1 & KD F1 &
+        KD $-$ scratch F1 \\
+        \midrule
+        Neutral & 1090 & 88.01 & 83.02 & 84.38 & $+1.35$ \\
+        Happiness & 893 & 93.39 & 88.94 & 91.04 & $+2.09$ \\
+        Surprise & 396 & 87.80 & 84.81 & 86.06 & $+1.25$ \\
+        Sadness & 384 & 71.24 & 61.57 & 62.47 & $+0.90$ \\
+        Anger & 273 & 83.26 & 76.68 & 76.80 & $+0.12$ \\
+        Fear & 83 & 60.62 & 57.28 & 53.82 & $-3.47$ \\
+        Disgust & 18 & 55.06 & 44.57 & 28.90 & $-15.67$ \\
+        Contempt & 16 & 45.87 & 34.92 & 12.70 & $-22.22$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Clean FERPlus Images Test Results Summary}
+\label{subsec:clean-finding}
+
+On clean images, logit-based KD produces a small and consistent accuracy gain,
+but it does not improve balanced class performance. The teacher helps the
+student make more correct decisions overall, mainly through common emotions,
+while performance on some rare emotions becomes worse.
+
+\section{Results Under Additive White Gaussian Noise}
+\label{sec:results-noise}
+
+AWGN adds random bright and dark changes to image pixels. This section examines
+how increasing noise affects the accuracy and macro F1 of the ViT teacher,
+the scratch student, and the distilled student. It compares four noise levels,
+$\sigma=5$, 10, 15, and 25, to establish whether the clean-image benefit of
+distillation remains when the test images become noisy. The class-wise results
+then identify which emotions contribute to the changes in overall performance.
+Figure~\ref{fig:noise-example-images} illustrates the four noise levels on one
+FERPlus happiness image.
+
+\begin{figure}[H]
+    \centering
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{@{}ccccc@{}}
+        \includegraphics[width=0.18\textwidth]{results/degradation_examples/happiness_clean.png} &
+        \includegraphics[width=0.18\textwidth]{results/degradation_examples/happiness_awgn_5.png} &
+        \includegraphics[width=0.18\textwidth]{results/degradation_examples/happiness_awgn_10.png} &
+        \includegraphics[width=0.18\textwidth]{results/degradation_examples/happiness_awgn_15.png} &
+        \includegraphics[width=0.18\textwidth]{results/degradation_examples/happiness_awgn_25.png} \\
+        Clean & $\sigma=5$ & $\sigma=10$ & $\sigma=15$ & $\sigma=25$
+    \end{tabular}
+    \caption[Example FERPlus image under additive white Gaussian noise]{Clean
+    FERPlus happiness image and its four AWGN variants. The labels give
+    $\sigma$ on the 0--255 pixel scale. One noise realisation (base seed 101)
+    is shown at each level. All panels show the $224\times224$ images before
+    normalisation.}
+    \label{fig:noise-example-images}
+\end{figure}
+
+\subsection{Overall Performance Across Noise Levels}
+\label{subsec:noise-overall}
+
+Figure~\ref{fig:noise-metrics} shows that all three models decline as noise
+becomes stronger. The ViT teacher remains above both ShuffleNet models at every
+level. The two student curves cross between $\sigma=10$ and $\sigma=15$:
+distillation helps accuracy at the first two levels but hurts it at the last
+two.
+
+\begin{samepage}
+Stronger noise may obscure the facial details used to distinguish expressions,
+contributing to the overall decline. This is consistent with the noise
+sensitivity reported by Dodge and Karam in object classification
+\cite{dodge2016imagequality}. Possible interpretations of the models' different
+responses are discussed in Section~\ref{subsec:gradcam-observations}.
+\par
+\end{samepage}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{results/awgn_primary_metrics.pdf}
+    \caption{Accuracy and macro F1 under additive white Gaussian noise.}
+    \label{fig:noise-metrics}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{Mean accuracy under Gaussian noise. Each score is a percentage
+    averaged across the three matched training runs. KD refers to the primary
+    setting with $\alpha=0.25$ and $T=4$. The final column is the mean
+    percentage-point change from scratch to KD.}
+    \label{tab:noise-accuracy}
+    \small
+    \begin{tabular}{lrrrr}
+        \toprule
+        Noise $\sigma$ & ViT teacher & Scratch & KD & KD $-$ scratch \\
+        \midrule
+        5  & 85.44 & 78.24 & 80.15 & $+1.91$ \\
+        10 & 80.89 & 71.18 & 72.35 & $+1.17$ \\
+        15 & 74.42 & 63.95 & 63.14 & $-0.81$ \\
+        25 & 59.18 & 50.97 & 47.39 & $-3.57$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Table~\ref{tab:noise-accuracy} shows that the primary KD student has higher
+accuracy than the scratch student at $\sigma=5$ and $\sigma=10$, with gains
+of 1.91 and 1.17 percentage points. At $\sigma=15$ and $\sigma=25$, its
+accuracy is instead 0.81 and 3.57 points lower. These gains and losses compare
+KD with scratch at the same noise level. Accuracy falls as noise increases for
+all three models, and the ViT teacher remains the most accurate throughout.
+
+\begin{table}[H]
+    \centering
+    \caption{Mean macro F1 under Gaussian noise. Each score is a percentage
+    averaged across the three matched training runs. KD refers to the primary
+    setting with $\alpha=0.25$ and $T=4$. The final column is the mean
+    percentage-point change from scratch to KD.}
+    \label{tab:noise-macrof1}
+    \small
+    \begin{tabular}{lrrrr}
+        \toprule
+        Noise $\sigma$ & ViT teacher & Scratch & KD & KD $-$ scratch \\
+        \midrule
+        5  & 72.18 & 62.21 & 59.43 & $-2.78$ \\
+        10 & 65.51 & 48.81 & 47.52 & $-1.29$ \\
+        15 & 54.74 & 40.08 & 37.93 & $-2.16$ \\
+        25 & 37.56 & 28.40 & 24.47 & $-3.93$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Table~\ref{tab:noise-macrof1} shows declining macro F1 for all three models as
+noise increases. KD remains 1.29--3.93 percentage points below scratch,
+despite its accuracy gains at mild noise. The teacher has the highest macro
+F1 at every level.
+
+\subsection{Comparison of KD Settings Under Noise}
+\label{subsec:noise-temperature}
+
+Table~\ref{tab:noise-sensitivity} compares mean accuracy and macro F1 across
+the four noise levels for the teacher, scratch student, and six KD settings.
+The additional settings provide context for the primary KD result. An
+in-depth investigation of how temperature $T$ and label weight $\alpha$ affect performance,
+including their optimisation, is outside the scope of this thesis.
+
+\begin{table}[H]
+    \centering
+    \caption{Mean performance across the four tested noise levels. Values are
+    percentages.}
+    \label{tab:noise-sensitivity}
+    \begin{tabular}{lrr}
+        \toprule
+        Model or setting & Accuracy & Macro F1 \\
+        \midrule
+        ViT-B/16 teacher & 74.98 & 57.50 \\
+        Scratch ShuffleNet & 66.09 & 44.87 \\
+        \midrule
+        KD: $\alpha=0.25$, $T=2$ & 67.13 & 44.11 \\
+        \textbf{KD: $\alpha=0.25$, $T=4$ (primary)} & \textbf{65.76} & \textbf{42.34} \\
+        KD: $\alpha=0.25$, $T=8$ & 66.96 & 41.43 \\
+        KD: $\alpha=0.50$, $T=2$ & 65.42 & 41.22 \\
+        KD: $\alpha=0.50$, $T=4$ & 66.28 & 41.40 \\
+        KD: $\alpha=0.50$, $T=8$ & 65.35 & 40.60 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{samepage}
+\enlargethispage{\baselineskip}
+Across the four noise levels, $\alpha=0.25$, $T=2$ gives the highest KD
+accuracy ($67.13\%$) and macro F1 ($44.11\%$). No tested KD setting improves
+both averages over scratch.
+\end{samepage}
+
+\subsection{Class Behaviour Under Strong Noise}
+\label{subsec:noise-classes}
+
+Figure~\ref{fig:noise-gain-loss} shows how the primary KD student changes each
+emotion's F1 across all four noise levels. It also places the overall accuracy
+and macro-F1 changes beside the class-wise F1 changes. The accuracy benefit shrinks as
+noise becomes stronger and becomes negative at $\sigma=15$ and $\sigma=25$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{results/awgn_primary_gain_loss.pdf}
+    \caption{Primary KD ShuffleNet minus scratch ShuffleNet under Gaussian
+    noise. The primary setting uses $\alpha=0.25$ and $T=4$. The first eight
+    columns show class-wise F1 change; the final columns show accuracy and macro
+    F1 change. Values are mean percentage-point changes across the three
+    matched training runs, after averaging over three independently generated
+    noise versions within each run.}
+    \label{fig:noise-gain-loss}
+\end{figure}
+
+Figure~\ref{fig:noise-gain-loss} shows that the effect of KD depends strongly
+on the emotion class. At $\sigma=5$, F1 improves for six of the eight emotions,
+including sadness and fear. However, disgust loses 10.4 percentage points and
+contempt loses 20.3 points. These two losses outweigh the gains when all eight
+classes receive equal weight, leaving macro F1 2.8 points below scratch. At
+$\sigma=10$, neutral, happiness, surprise, and anger still improve, but sadness
+and fear now have lower F1. Overall accuracy remains higher at these two noise
+levels, although macro F1 is lower.
+
+At stronger noise, the losses become more widespread. Happiness F1 falls by
+4.8 points at $\sigma=15$ and 14.7 points at $\sigma=25$. Neutral also changes
+from a gain to a loss. Anger is the only class with higher F1 at every tested
+noise level, but its gain is only 0.2 points at $\sigma=25$. Both overall
+accuracy and macro F1 are lower at the two strongest noise levels.
+
+\begin{samepage}
+At $\sigma=25$, disgust F1 is $0\%$ for both the scratch and KD students, and
+contempt F1 is also $0\%$ for both. The zero changes in the heatmap therefore
+come from two zero scores: $0\%-0\%=0$ percentage points.
+Neither student correctly recognises any disgust or contempt test image at
+this noise level.
+\par
+\end{samepage}
+
+Figure~\ref{fig:noise-confusion} compares the three models at the strongest
+noise level, $\sigma=25$. The matrices show the ViT teacher, the scratch
+ShuffleNet student, and the primary KD student with $\alpha=0.25$ and $T=4$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{results/awgn25_primary_confusion.pdf}
+    \caption{Confusion matrices at noise level $\sigma=25$. Values are
+    percentages of each true emotion, averaged across three runs. Diagonal
+    values are class recall.}
+    \label{fig:noise-confusion}
+\end{figure}
+
+\begin{samepage}
+At $\sigma=25$, neutral is the most common prediction for six of the seven
+non-neutral emotions in both student matrices. This is visible as the dark
+first column. Strong noise hides many of the small facial details that separate
+one expression from another. When these details disappear, the students often
+fall back to predicting neutral. The rare disgust and contempt classes are
+not recognised by either student. KD raises anger recall from
+$41.15\%$ to $46.28\%$ and keeps neutral recall close to the scratch result.
+However, happiness recall falls from $37.89\%$ to $26.35\%$, surprise from
+$42.90\%$ to $39.17\%$, and fear from $4.42\%$ to $1.07\%$.
+\par
+\end{samepage}
+
+\subsection{AWGN Test Results Summary}
+\label{subsec:noise-finding}
+
+\begin{itemize}
+    \item \textbf{The mean accuracy benefit is limited to mild noise.}
+    Compared with the scratch student, the primary KD student gains 1.91
+    percentage points in accuracy at $\sigma=5$ and 1.17 points at $\sigma=10$.
+    These gains are close to the 1.36-point accuracy gain on clean FERPlus test
+    images reported in Section~\ref{sec:results-clean}. At
+    $\sigma=15$ and $\sigma=25$, KD accuracy is instead 0.81 and 3.57 points
+    lower than scratch, respectively.
+
+    \item \textbf{Macro F1 is lower at every AWGN level.}
+    The decreases range from 1.29 to 3.93 percentage points. The class-wise F1
+    heatmap shows that gains for some emotions are outweighed by losses for
+    others. The higher accuracy at mild noise therefore comes with lower
+    performance when all eight classes receive equal weight.
+
+    \item \textbf{Degradations are applied only during testing.}
+    Both students learn from clean training images. The KD student receives
+    the teacher's probabilities for these clean faces. AWGN is added only
+    when the trained models classify the test images. The results therefore
+    measure how well the guidance learned from clean faces carries over to
+    noisy faces.
+\end{itemize}
+
+\clearpage
+\section{Results Under Gaussian Blur}
+\label{sec:results-blur}
+
+Gaussian blur removes small light-dark changes and makes edges less sharp. On
+faces, this gradually removes details around the eyes, eyebrows, nose, and
+mouth. The tested values range from mild softening at $\sigma=0.5$ to strong
+detail loss at $\sigma=2.0$.
+Figure~\ref{fig:blur-example-images} shows these levels on the same happiness
+image used in the noise example.
+
+\begin{figure}[H]
+    \centering
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{@{}ccccc@{}}
+        \includegraphics[width=0.18\textwidth]{results/degradation_examples/happiness_clean.png} &
+        \includegraphics[width=0.18\textwidth]{results/degradation_examples/happiness_blur_0p5.png} &
+        \includegraphics[width=0.18\textwidth]{results/degradation_examples/happiness_blur_1.png} &
+        \includegraphics[width=0.18\textwidth]{results/degradation_examples/happiness_blur_1p5.png} &
+        \includegraphics[width=0.18\textwidth]{results/degradation_examples/happiness_blur_2.png} \\
+        Clean & $\sigma=0.5$ & $\sigma=1.0$ & $\sigma=1.5$ & $\sigma=2.0$
+    \end{tabular}
+    \caption[Example FERPlus image under Gaussian blur]{The same FERPlus
+    happiness image under the four Gaussian blur levels. Blur is applied at
+    the native $48\times48$ resolution; the panels show the subsequent
+    $224\times224$ images before normalisation.}
+    \label{fig:blur-example-images}
+\end{figure}
+
+\subsection{Overall Performance Across Blur Levels}
+\label{subsec:blur-overall}
+
+Figure~\ref{fig:blur-metrics} shows a clearer KD benefit than the AWGN results.
+The primary KD student stays above the scratch student in accuracy at all four
+blur levels. The difference remains visible even though both students decline
+strongly.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{results/blur_primary_metrics.pdf}
+    \caption{Accuracy and macro F1 under Gaussian blur.}
+    \label{fig:blur-metrics}
+\end{figure}
+
+All three models follow the same overall pattern. Accuracy changes little from
+the clean images to $\sigma=0.5$, but then falls sharply as the blur becomes
+stronger. The ViT teacher remains highest throughout. The main difference
+between the two students is the steady accuracy gap: KD stays between 2.26 and
+2.86 percentage points above scratch at every blur level. The macro-F1 curves
+are much closer. KD therefore improves the total number of correct predictions
+more clearly than it improves the balance across all eight emotions.
+
+\begin{table}[H]
+    \centering
+    \caption{Mean accuracy under Gaussian blur. Each score is a percentage
+    averaged across the three matched training runs. KD refers to the primary
+    setting with $\alpha=0.25$ and $T=4$. The final column is the mean
+    percentage-point change from scratch to KD.}
+    \label{tab:blur-accuracy}
+    \small
+    \begin{tabular}{lrrrr}
+        \toprule
+        Blur $\sigma$ & ViT teacher & Scratch & KD & KD $-$ scratch \\
+        \midrule
+        0.5 & 86.06 & 79.51 & 81.77 & $+2.26$ \\
+        1.0 & 75.27 & 66.29 & 69.01 & $+2.73$ \\
+        1.5 & 61.35 & 53.04 & 55.54 & $+2.51$ \\
+        2.0 & 50.45 & 43.52 & 46.39 & $+2.86$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption{Mean macro F1 under Gaussian blur. Each score is a percentage
+    averaged across the three matched training runs. KD refers to the primary
+    setting with $\alpha=0.25$ and $T=4$. The final column is the mean
+    percentage-point change from scratch to KD.}
+    \label{tab:blur-macrof1}
+    \small
+    \begin{tabular}{lrrrr}
+        \toprule
+        Blur $\sigma$ & ViT teacher & Scratch & KD & KD $-$ scratch \\
+        \midrule
+        0.5 & 71.86 & 64.50 & 63.19 & $-1.31$ \\
+        1.0 & 54.49 & 39.85 & 40.74 & $+0.89$ \\
+        1.5 & 33.99 & 26.23 & 26.34 & $+0.11$ \\
+        2.0 & 24.49 & 18.06 & 19.64 & $+1.58$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Across the four blur levels, the primary KD student improves mean accuracy
+from $60.59\%$ to $63.18\%$, while mean macro F1 increases only slightly,
+from $37.16\%$ to $37.48\%$. Accuracy is higher at every blur level, but the
+macro-F1 benefit is not uniform: it is 1.31 percentage points lower at
+$\sigma=0.5$ and 0.89, 0.11, and 1.58 points higher at $\sigma=1.0$, $1.5$,
+and $2.0$, respectively. KD therefore improves overall recognition under
+blur more consistently than performance averaged equally across the eight
+emotions. The class-wise analysis below identifies the gains and remaining
+weaknesses for individual expressions.
+
+% Retain the reference entry without the removed comparison in the discussion.
+\nocite{baidya2021combining}
+
+\subsection{Comparison of KD Settings Under Blur}
+\label{subsec:blur-temperature}
+
+\begin{table}[H]
+    \centering
+    \caption{Mean performance across the four tested blur levels. Values are
+    percentages.}
+    \label{tab:blur-sensitivity}
+    \begin{tabular}{lrr}
+        \toprule
+        Model or setting & Accuracy & Macro F1 \\
+        \midrule
+        ViT-B/16 teacher & 68.28 & 46.21 \\
+        Scratch ShuffleNet & 60.59 & 37.16 \\
+        \midrule
+        KD: $\alpha=0.25$, $T=2$ & 62.75 & 38.41 \\
+        \textbf{KD: $\alpha=0.25$, $T=4$ (primary)} & \textbf{63.18} & \textbf{37.48} \\
+        KD: $\alpha=0.25$, $T=8$ & 62.85 & 36.68 \\
+        KD: $\alpha=0.50$, $T=2$ & 61.45 & 37.35 \\
+        KD: $\alpha=0.50$, $T=4$ & 63.15 & 37.34 \\
+        KD: $\alpha=0.50$, $T=8$ & 63.21 & 37.51 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Among the tested KD settings, the highest mean accuracy across the four blur
+levels is $63.21\%$ at $\alpha=0.50$ and $T=8$, only 0.03 percentage points
+above the primary setting. The highest mean macro F1 is $38.41\%$ at
+$\alpha=0.25$ and $T=2$.
+
+\subsection{Class Behaviour Under Strong Blur}
+\label{subsec:blur-classes}
+
+Figure~\ref{fig:blur-gain-loss} shows the class-wise F1 change across the complete
+blur range. Unlike the noise result, the accuracy column remains positive at
+every level. The macro-F1 column also becomes positive from $\sigma=1.0$
+onward.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{results/blur_primary_gain_loss.pdf}
+    \caption{Primary KD ShuffleNet minus scratch ShuffleNet under Gaussian
+    blur. The primary setting uses $\alpha=0.25$ and $T=4$. The first eight
+    columns show class-wise F1 change; the final columns show accuracy and macro
+    F1 change. Values are mean percentage-point changes across the three
+    matched training runs.}
+    \label{fig:blur-gain-loss}
+\end{figure}
+
+Three class patterns stand out. First, neutral, happiness, and surprise have
+higher F1 at all four blur levels. Surprise has the largest gain at the two
+strongest levels, rising by 5.6 points at $\sigma=1.5$ and 6.4 points at
+$\sigma=2.0$. Sadness also improves except at $\sigma=1.5$, where it loses
+0.5 points. Second, anger improves under mild blur but has lower F1 at
+$\sigma=1.5$ and $\sigma=2.0$. Fear improves slightly at $\sigma=0.5$ but
+decreases at all stronger levels. Third, at $\sigma=0.5$, contempt F1 is
+$33.37\%$ for scratch and $12.70\%$ for KD, a decrease of 20.67 percentage
+points. This loss is large enough to leave macro F1 lower despite gains in six
+classes. The test set contains only 16 contempt images, so a few cases can
+cause a large change. At $\sigma=1.0$, $1.5$, and $2.0$, both students have
+zero contempt F1, giving a zero change at each of these three levels. The
+positive macro-F1 changes from $\sigma=1.0$ onward therefore do not mean that
+every emotion benefits from KD.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{results/blur2_primary_confusion.pdf}
+    \caption{Confusion matrices at blur level $\sigma=2.0$. Values are
+    percentages averaged across three runs.}
+    \label{fig:blur-confusion}
+\end{figure}
+
+At $\sigma=2.0$, the KD student improves recall for four classes. Neutral rises
+from $70.09\%$ to $73.64\%$, happiness from $54.46\%$ to $57.30\%$, surprise
+from $25.25\%$ to $31.06\%$, and sadness from $4.08\%$ to $5.73\%$. Surprise
+has the largest gain. These changes explain the higher accuracy and macro F1.
+However, the dark first column shows that the KD student predicts neutral most
+often for six of the seven non-neutral expressions. Disgust and contempt are
+not recognised by either student, and fear recall is also almost zero.
+
+\subsection{Gaussian Blur Test Results Summary}
+\label{subsec:blur-finding}
+
+Gaussian blur gives the clearest positive result for the primary KD method.
+Distillation improves mean accuracy at every tested blur level. Its macro-F1
+effect is weaker: the mean is lower at $\sigma=0.5$, almost unchanged at
+$\sigma=1.5$, and has its largest increase at
+$\sigma=2.0$. The gains come mainly from neutral, happiness, surprise, and
+sadness, while disgust, fear, and contempt remain difficult under strong blur.
+This pattern is consistent with the student retaining some useful teacher
+guidance after fine facial detail is smoothed away.
+
+\section{Results Under Reduced Resolution}
+\label{sec:results-resolution}
+
+The resolution experiment first reduces each $48\times48$ FERPlus image to a
+smaller square and then enlarges it back to $48\times48$. Before the image is
+given to a neural network, it is enlarged to the required input size of
+$224\times224$ pixels. These enlargements cannot restore the removed detail. The sequence
+$36\times36$, $24\times24$, $16\times16$, and $12\times12$ therefore represents
+increasing information loss.
+Figure~\ref{fig:resolution-example-images} illustrates the resulting loss of
+detail on the same happiness image used in the noise and blur examples.
+
+\begin{figure}[H]
+    \centering
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{@{}ccccc@{}}
+        \includegraphics[width=0.18\textwidth]{results/degradation_examples/happiness_clean.png} &
+        \includegraphics[width=0.18\textwidth]{results/degradation_examples/happiness_resolution_36.png} &
+        \includegraphics[width=0.18\textwidth]{results/degradation_examples/happiness_resolution_24.png} &
+        \includegraphics[width=0.18\textwidth]{results/degradation_examples/happiness_resolution_16.png} &
+        \includegraphics[width=0.18\textwidth]{results/degradation_examples/happiness_resolution_12.png} \\
+        Clean & $36\times36$ & $24\times24$ & $16\times16$ & $12\times12$
+    \end{tabular}
+    \caption[Example FERPlus image under reduced resolution]{The same FERPlus
+    happiness image after resolution reduction. Labels indicate the
+    downsampled sizes, not the displayed sizes. Each reduced image is enlarged
+    back to $48\times48$ and then to $224\times224$, as in the evaluation
+    pipeline. The panels are shown before normalisation.}
+    \label{fig:resolution-example-images}
+\end{figure}
+
+\subsection{Overall Performance Across Resolution Levels}
+\label{subsec:resolution-overall}
+
+Figure~\ref{fig:resolution-metrics} shows that the primary KD student has higher
+accuracy than the scratch student at all four resolutions. The ViT teacher
+remains best, but the gap between teacher and student becomes much smaller at
+$12\times12$ because all models lose substantial detail.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{results/resolution_primary_metrics.pdf}
+    \caption{Accuracy and macro F1 under reduced resolution. KD uses the
+    primary setting with $\alpha=0.25$ and $T=4$.}
+    \label{fig:resolution-metrics}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{Mean accuracy under reduced resolution. Each score is a
+    percentage averaged across the three matched training runs. KD refers to
+    the primary setting with $\alpha=0.25$ and $T=4$. The final column is the
+    mean percentage-point change from scratch to KD.}
+    \label{tab:resolution-accuracy}
+    \small
+    \begin{tabular}{lrrrr}
+        \toprule
+        Resolution & ViT teacher & Scratch & KD & KD $-$ scratch \\
+        \midrule
+        $36\times36$ & 84.44 & 78.03 & 80.38 & $+2.35$ \\
+        $24\times24$ & 76.59 & 69.52 & 71.98 & $+2.46$ \\
+        $16\times16$ & 60.61 & 55.80 & 57.90 & $+2.10$ \\
+        $12\times12$ & 50.08 & 46.61 & 48.24 & $+1.63$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Both students lose accuracy as resolution falls. On clean images, scratch
+accuracy is $81.00\%$ and KD accuracy is $82.37\%$. After reduction to
+$36\times36$, these scores fall to $78.03\%$ and $80.38\%$, respectively, as
+shown in Table~\ref{tab:resolution-accuracy}. At $12\times12$, they fall
+further to $46.61\%$ and $48.24\%$. KD keeps a small advantage while both
+models decline. The mean advantage is 2.35 points at $36\times36$, reaches
+2.46 points at $24\times24$, and narrows to 1.63 points at $12\times12$.
+
+One possible explanation is that the teacher probabilities help the student
+keep broad class relationships that remain visible after moderate resizing,
+while the finest expression details are lost for both students. Lo et al. note
+that low-resolution faces can make both the image and its expression label
+ambiguous because different expressions become harder to separate
+\cite{lo2024lowresolution}. Huang et al. show that distillation can help a
+low-resolution student when it explicitly copies teacher feature maps, which
+are intermediate visual patterns inside the network
+\cite{huang2022featuremap}. Their method uses high-resolution teacher inputs
+and internal features, unlike the clean-image output distillation used here.
+The studies therefore support the general interpretation, but they do not prove
+the cause of this thesis result.
+
+\begin{table}[H]
+    \centering
+    \caption{Mean macro F1 under reduced resolution. Each score is a
+    percentage averaged across the three matched training runs. KD refers to
+    the primary setting with $\alpha=0.25$ and $T=4$. The final column is the
+    mean percentage-point change from scratch to KD.}
+    \label{tab:resolution-macrof1}
+    \small
+    \begin{tabular}{lrrrr}
+        \toprule
+        Resolution & ViT teacher & Scratch & KD & KD $-$ scratch \\
+        \midrule
+        $36\times36$ & 70.42 & 63.77 & 61.22 & $-2.55$ \\
+        $24\times24$ & 56.28 & 47.69 & 47.66 & $-0.03$ \\
+        $16\times16$ & 35.27 & 29.90 & 30.14 & $+0.24$ \\
+        $12\times12$ & 24.48 & 21.08 & 21.67 & $+0.59$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The macro-F1 change is negative at both $36\times36$ and $24\times24$. At
+$24\times24$, the decrease is only 0.03 percentage points, so it is very close
+to zero. The change becomes slightly positive at $16\times16$ and $12\times12$.
+The gains are modest: 0.24 and 0.59 percentage points, respectively.
+
+\subsection{Comparison of KD Settings Under Reduced Resolution}
+\label{subsec:resolution-temperature}
+
+\begin{table}[H]
+    \centering
+    \caption{Mean performance across the four tested resolution levels. Values
+    are percentages.}
+    \label{tab:resolution-sensitivity}
+    \begin{tabular}{lrr}
+        \toprule
+        Model or setting & Accuracy & Macro F1 \\
+        \midrule
+        ViT-B/16 teacher & 67.93 & 46.61 \\
+        Scratch ShuffleNet & 62.49 & 40.61 \\
+        \midrule
+        KD: $\alpha=0.25$, $T=2$ & 64.56 & 41.18 \\
+        \textbf{KD: $\alpha=0.25$, $T=4$ (primary)} & \textbf{64.63} & \textbf{40.17} \\
+        KD: $\alpha=0.25$, $T=8$ & 64.73 & 39.73 \\
+        KD: $\alpha=0.50$, $T=2$ & 63.30 & 40.01 \\
+        KD: $\alpha=0.50$, $T=4$ & 65.09 & 39.88 \\
+        KD: $\alpha=0.50$, $T=8$ & 64.44 & 39.72 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\enlargethispage{\baselineskip}
+Across the four resolutions, $\alpha=0.50$, $T=4$ gives the highest KD
+accuracy ($65.09\%$), while $\alpha=0.25$, $T=2$ gives the highest KD macro
+F1 ($41.18\%$).
+
+\subsection{Class Behaviour at the Lowest Resolution}
+\label{subsec:resolution-classes}
+
+Figure~\ref{fig:resolution-gain-loss} shows the class-wise F1 change at every
+tested resolution. The accuracy change remains positive across the complete range. Macro
+F1 is lower at $36\times36$, almost unchanged at $24\times24$, and slightly
+higher at the two lowest resolutions.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{results/resolution_primary_gain_loss.pdf}
+    \caption[Class-wise F1 and overall performance changes under reduced resolution]{Primary KD ShuffleNet minus scratch ShuffleNet under reduced
+    resolution. The primary setting uses $\alpha=0.25$ and $T=4$. The first
+    eight columns show class-wise F1 change; the final columns show accuracy and
+    macro F1 change. Values are mean percentage-point changes across the three
+    matched training runs.}
+    \label{fig:resolution-gain-loss}
+\end{figure}
+
+At $36\times36$, KD improves F1 for neutral, happiness, surprise, sadness,
+and anger compared with the scratch student. However, these gains are
+outweighed by losses in the remaining classes, particularly disgust
+(8.4 percentage points) and contempt (21.8 points). Despite higher accuracy,
+macro F1 therefore falls because it gives each class equal weight.
+
+At $24\times24$, KD still benefits the same five classes, and disgust also
+shows a small improvement. Fear and contempt remain worse than for the
+scratch student, but the gains in the other six classes now almost balance
+these losses. Macro F1 is therefore nearly unchanged.
+
+At $16\times16$ and $12\times12$, the benefit becomes more concentrated:
+only neutral, happiness, and surprise have higher F1, while sadness, anger,
+and fear have lower F1. The gains slightly outweigh the losses, producing
+small positive macro-F1 changes. The zero differences for disgust and contempt
+do not indicate successful recognition: contempt F1 is zero for both students,
+while disgust F1 is only $3.51\%$ for both at $16\times16$ and zero at
+$12\times12$. Thus, the small macro-F1 advantage at the lowest resolutions
+reflects improvements in a few expressions, not better recognition of every
+class.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{results/resolution12_primary_confusion.pdf}
+    \caption{Confusion matrices at $12\times12$ resolution. Values are
+    percentages averaged across three runs.}
+    \label{fig:resolution-confusion}
+\end{figure}
+
+At $12\times12$, the KD student improves neutral recall from $70.58\%$ to
+$74.83\%$ and surprise recall from $30.56\%$ to $36.70\%$. Happiness recall is
+slightly lower, moving from $59.72\%$ to $57.86\%$. Fear, disgust, and contempt
+are effectively lost for both student models. Most examples from these classes
+are assigned to neutral or happiness once the fine facial detail is removed.
+
+\subsection{Reduced Image Resolution Test Results Summary}
+\label{subsec:resolution-finding}
+
+The distilled student retains a small accuracy advantage across the complete
+resolution range. The macro-F1 advantage appears only at the two lowest
+resolutions and remains
+small. KD therefore helps the student preserve some common facial patterns,
+especially neutral and surprise, but it does not prevent difficult classes from
+collapsing when very little image information remains.
+
+\section{Qualitative Grad-CAM Analysis}
+\label{sec:gradcam-analysis}
+
+The preceding sections compared how accurately the students recognise
+expressions under different image conditions. To understand their responses
+further, it is useful to look beyond the predicted labels and probabilities.
+When a CNN processes a face, its output probabilities indicate how strongly
+it favours each expression, but they do not show which parts of the image
+support those predictions. A high probability for happiness, for example,
+does not reveal whether the supporting patterns are located around the mouth,
+the eyes, or elsewhere. Gradient-weighted Class Activation Mapping (Grad-CAM),
+introduced by Selvaraju et al. in 2017, helps examine this question by
+highlighting image regions that support a selected class score. It provides
+a visual explanation for a trained CNN without changing its architecture or
+retraining it \cite{selvaraju2017gradcam}.
+
+Here, Grad-CAM is used to compare the scratch and distilled students on the
+same face, first in its clean form and then under each degradation. The
+example is the FERPlus happiness image \texttt{PrivateTest\_92552521}, already
+shown in Figures~\ref{fig:noise-example-images},
+\ref{fig:blur-example-images}, and~\ref{fig:resolution-example-images}.
+Keeping the image the same makes it easier to follow how the highlighted
+regions change between models and image conditions. Although the experiments
+use three training seeds (42, 43, and 44) and three noise seeds (101, 202,
+and 303), the figures show only training seed 42 and noise base seed 101.
+The distilled student uses the primary setting, $\alpha=0.25$ and $T=4$.
+This is therefore an illustration of one image and one paired training run,
+not an average across seeds or a result for the complete test set.
+
+To understand how these visualisations are produced, consider the information
+available just before the CNN makes its prediction. Its convolutional layers
+produce feature maps: grids showing where learned image patterns generate
+a response. The final convolutional layer is useful for Grad-CAM because its
+patterns are more closely connected to classification than the simpler edges
+and textures typically represented in earlier layers, while still retaining
+their spatial locations. In the ShuffleNet used here, this layer,
+\texttt{conv5}, produces 1,024 maps, each of size $7\times7$. The classifier
+takes the average value of each map and combines these values into eight
+expression scores, which are then converted into probabilities.
+
+Grad-CAM connects a chosen expression score back to these maps. It first
+calculates how a small change in each map value would affect the score;
+these measurements are the gradients. Their average within each map gives
+that map a weight. The maps are then multiplied by their weights and added
+together, so they contribute according to their influence on the chosen
+score. Negative values in the combined map are set to zero, leaving a
+heatmap of positive support for that class \cite{selvaraju2017gradcam}.
+For display, the $7\times7$ heatmap is enlarged to $224\times224$ and placed
+over the input image. This helps locate broad supporting regions, but does
+not measure the contribution of individual input pixels. The calculation
+examines the already trained model; it does not update its weights.
+
+To keep the comparison consistent, every heatmap in this section is
+calculated for happiness, even if the model predicts another expression.
+Otherwise, a change in the highlighted regions could also reflect a change
+in the class being explained. The calculation uses the raw happiness score
+before softmax, the operation that converts expression scores into
+probabilities. The text below each panel separately gives the model's actual
+predicted label and its probability, rounded to two decimal places. These
+probabilities use the ordinary evaluation temperature of 1, rather than the
+temperature of 4 used to soften probabilities during KD training.
+
+When reading the figures, the main comparison is where the highlighted
+regions appear. Each heatmap is scaled by dividing its values by its own
+largest value, so red marks the strongest positive response within that
+panel. A red region in one panel therefore does not imply stronger evidence
+or greater model confidence than a red region in another. With this
+limitation in mind, the figures offer a visual way to compare the students'
+responses to degradation. They do not, by themselves, establish what changed
+inside the networks during training or why a particular prediction was
+correct or incorrect.
+
+\clearpage
+\subsection{Grad-CAM Under Additive Gaussian Noise}
+\label{subsec:gradcam-noise}
+
+Figure~\ref{fig:gradcam-noise} compares the clean image with all four noise
+levels. The upper row shows the scratch student and the lower row shows the
+distilled student.
+
+\begin{figure}[H]
+    \centering
+    \input{figures/results/gradcam_seed42/awgn_grid.tex}
+    \caption[Happiness-targeted Grad-CAM under additive Gaussian noise]{Happiness-targeted
+    Grad-CAM for the scratch and distilled students under increasing Gaussian noise.}
+    \label{fig:gradcam-noise}
+\end{figure}
+
+On the clean image, both maps highlight the mouth and surrounding face, with
+a broader mouth-and-nose region in the KD map. Both students predict happiness
+at $\sigma=5$, 10, and 15. At $\sigma=25$, both predict neutral, with
+probabilities of $64.46\%$ for scratch and $93.89\%$ for KD. The KD
+happiness-targeted map shifts towards the eyes and lower face, while the
+scratch map retains a highlight near the mouth. These changes accompany
+incorrect predictions but do not identify the cause of the errors.
+
+Teacher guidance may change the learned filters that respond to image
+patterns, so the two students may respond differently to noise. However,
+these maps do not identify which filters changed or establish why either
+model fails.
+
+\subsection{Grad-CAM Under Gaussian Blur}
+\label{subsec:gradcam-blur}
+
+Figure~\ref{fig:gradcam-blur} shows the corresponding comparison as Gaussian
+blur increases.
+
+\begin{figure}[H]
+    \centering
+    \input{figures/results/gradcam_seed42/gaussian_blur_grid.tex}
+    \caption[Happiness-targeted Grad-CAM under Gaussian blur]{Happiness-targeted
+    Grad-CAM for the scratch and distilled students under increasing Gaussian blur.}
+    \label{fig:gradcam-blur}
+\end{figure}
+
+Both students retain the happiness prediction up to $\sigma=1.5$. At
+$\sigma=2.0$, the scratch student predicts surprise ($69.47\%$), whereas
+the distilled student still predicts happiness ($91.92\%$). The distilled
+student's map is not unchanged at this strongest blur: the highlighted
+regions extend towards the eye and lower face rather than remaining centred
+on the mouth and nose as in the clean image. A correct prediction therefore
+does not require an unchanged Grad-CAM pattern. This example illustrates a
+successful KD prediction under strong blur, but it does not prove which
+internal features account for that result.
+
+\subsection{Grad-CAM Under Reduced Resolution}
+\label{subsec:gradcam-resolution}
+
+Figure~\ref{fig:gradcam-resolution} compares the same two students as the
+image resolution is reduced. The column labels refer to the downsampled
+image size, before restoration to $48\times48$ and resizing to the model's
+$224\times224$ input.
+
+\begin{figure}[H]
+    \centering
+    \input{figures/results/gradcam_seed42/resolution_grid.tex}
+    \caption[Happiness-targeted Grad-CAM under reduced resolution]{Happiness-targeted
+    Grad-CAM for the scratch and distilled students under reduced resolution.}
+    \label{fig:gradcam-resolution}
+\end{figure}
+
+Both students predict happiness at $36\times36$, $24\times24$, and
+$16\times16$. At $12\times12$, the scratch student predicts surprise
+($92.33\%$), while the distilled student retains happiness ($63.88\%$).
+The distilled student's highlighted regions again change substantially from
+the clean image, spreading to several parts of the face rather than staying
+confined to the mouth area. This example is consistent with the accuracy
+advantage observed for KD at the lowest resolution.
+
+\subsection{Observations}
+\label{subsec:gradcam-observations}
+
+Across the figures, the scratch and distilled students do not always
+highlight the same regions of the face. Differences are visible even on the
+clean image, and the highlighted regions change further when noise, blur,
+or reduced resolution is introduced. These differences can occur even when
+both models still predict happiness.
+
+A possible explanation lies in how the students were trained. In scratch
+training, the weights are updated using the correct expression labels.
+In KD training, the updates also depend on the teacher's class probabilities
+\cite{hinton2015distilling}. This additional objective changes the gradients,
+the signals used to adjust the weights in the convolutional layers and the
+classifier. The two training methods can therefore produce filters that
+respond differently to the same image, even though the model architecture
+is unchanged. Teacher guidance acts on the output scores, however; it does
+not explicitly tell the student which facial regions to use. The heatmaps
+are consistent with different learned responses, but do not reveal which
+weight changes produced them.
+
+Related evidence comes from Dodge and Karam's analysis in
+Section~\ref{sec:review-degraded-fer}
+(Figure~\ref{fig:dodge-vgg16-responses}) \cite{dodge2016imagequality}.
+In their VGG16 example, noise visibly altered many first-layer responses,
+whereas blur changed early responses relatively little but produced
+substantial changes in the last convolutional layer. Unlike our Grad-CAM
+maps, their visualisations show individual feature maps. These illustrate
+how noise and blur can affect internal responses differently. However, they
+studied object classification without KD, so their findings do not establish
+why the distilled ShuffleNet retained an accuracy advantage under blur but
+lost it under strong noise.
+
+Overall, for the face and training run examined, the scratch and distilled
+ShuffleNet students do not always highlight the same regions, and these
+regions change with image quality. This is consistent with the two training
+methods producing different learned responses. However, the visualisations
+do not establish which internal changes caused the accuracy gains or losses
+under each degradation. At this stage, explanations linking these differences
+to the effects of distillation remain hypotheses.
+
+Testing these hypotheses requires comparing the students' internal feature
+maps during training and under noise, blur, and reduced resolution. This
+comparison should use matched inputs across more images and training seeds.
+Occlusion sensitivity analysis could also test which regions support the
+prediction by covering small image areas in turn and measuring the change
+in the class score \cite{zeiler2014visualizing}. This detailed investigation
+of how the training procedures shape the students' responses to degraded
+images is left for future work.
+
+\clearpage
+\section{Summary}
+\label{sec:results-summary}
+
+This chapter compared the scratch and distilled ShuffleNet students on clean
+FERPlus images and under increasing noise, blur, and resolution loss. With
+the primary KD setting, teacher guidance improved mean accuracy on clean
+images and at every tested blur and reduced-resolution level. Under Gaussian
+noise, however, the advantage was limited to milder conditions; the scratch
+student performed better under stronger noise. Distillation from clean images
+therefore improved robustness under some image conditions, but its benefits
+did not extend to every degradation and strength.
+
+The gains also varied across emotions. Neutral and happiness were generally
+recognised more reliably, while underrepresented expressions remained
+difficult. Higher overall accuracy did not consistently lead to higher
+macro-F1 or better recognition of every emotion. The Grad-CAM examples showed
+that the scratch and distilled students could highlight different facial
+regions when given the same image. These visualisations illustrated differences
+in their responses, but did not establish what caused the performance gains
+or losses.
+
+Chapter~\ref{ch:conclusion} brings these findings together to answer the
+research questions and summarise the thesis contributions. It also discusses
+the limitations of the evaluation and outlines future work, including a more
+detailed investigation of how the students respond to degraded images.

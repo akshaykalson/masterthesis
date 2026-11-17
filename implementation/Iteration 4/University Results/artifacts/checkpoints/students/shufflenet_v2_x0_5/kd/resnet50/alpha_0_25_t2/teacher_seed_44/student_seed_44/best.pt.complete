@@ -1,0 +1,10 @@
+{
+  "completed": true,
+  "run_id": "kd__shufflenet_v2_x0_5__resnet50__a0p25__t2__teacherseed44__studentseed44",
+  "seed": 44,
+  "replicate_seed": 44,
+  "teacher_seed": 44,
+  "student_seed": 44,
+  "best_epoch": 58,
+  "best_validation_macro_f1": 0.6937682384606891
+}

@@ -1,0 +1,8 @@
+Use case: text-localization / precise typography edit.
+Image 1 is the edit target: the approved SECOND version of the Phase 4 degradation-evaluation figure.
+Change ONLY the typography throughout this entire figure:
+- Set EVERY text element to pure black (#000000), including title, all headings, labels, numbers, mathematical symbols, notes, footer, equation, "One degradation at a time", "Weights stay fixed", and "Illustrative image examples". No navy, blue, teal, gray, or other coloured text anywhere.
+- Use Arial font throughout: standard Arial Regular for body labels and numerical settings, Arial Bold for the title and headings. Do not use condensed or serif fonts. Keep all words, spelling, numbers, mathematical symbols, and existing hierarchy unchanged. Keep typography clean and legible.
+Preserve everything else: all face thumbnails, white background, light blue and teal box fills, icon colours, blue connectors, spacing and landscape aspect ratio.
+CRITICAL ARROW INVARIANTS: retain the approved routing exactly. The four separate test-condition branches merge and enter "Copy into 3 channels". The flow then goes down to "Resize to 224 × 224", then down to "ImageNet normalisation". ONLY the ImageNet normalisation box sends an outgoing arrow to the three saved-model branches. There is NO outgoing connection from the Resize box to the models. All three models are parallel and connect to Compare performance. Do not change arrow positions, directions or endpoints.
+Do not alter the image content or any wording. This is only a global font and text-colour change.

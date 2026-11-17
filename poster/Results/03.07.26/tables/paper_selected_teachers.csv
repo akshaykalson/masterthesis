@@ -1,0 +1,9 @@
+expert_for,paper_name,builder
+neutral,WRN40_4,wrn40_4
+happiness,VGG16,vgg16
+surprise,WRN50_2,wide_resnet50_2
+sadness,WRN40_2,wrn40_2
+anger,SENet1_1,squeezenet1_1
+disgust,WRN40_1,wrn40_1
+fear,ResNeXt50_32X4D,resnext50_32x4d
+contempt,DenseNet121,densenet121

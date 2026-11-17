@@ -1,0 +1,218 @@
+{
+  "paired_replicate_design": {
+    "replicate_seeds": [
+      42,
+      43,
+      44
+    ],
+    "rule": "For each seed r, teacher r supervises only student r. Primary means and sample standard deviations use the three matched end-to-end replicates.",
+    "legacy_fixed_teacher_runs": "Preserved in the upload bundle and provenance manifest but excluded from primary paired summaries."
+  },
+  "teachers": {
+    "vit_b16": {
+      "replicate_seeds": [
+        42,
+        43,
+        44
+      ],
+      "checkpoints": {
+        "42": "/export/home/kalsoaks/Documents/Thesis/Iteration 4/artifacts/checkpoints/teachers/vit_b16/seed_42/best.pt",
+        "43": "/export/home/kalsoaks/Documents/Thesis/Iteration 4/artifacts/checkpoints/teachers/vit_b16/seed_43/best.pt",
+        "44": "/export/home/kalsoaks/Documents/Thesis/Iteration 4/artifacts/checkpoints/teachers/vit_b16/seed_44/best.pt"
+      },
+      "training_initialization": "ViT_B_16_Weights.IMAGENET1K_V1",
+      "official_weights_url": "https://download.pytorch.org/models/vit_b_16-c867db91.pth",
+      "official_weights_sha256": "c867db91d3e12c6cbadabb610d73c24a546bf82d8c03a9fea34f43a712ddb0e9",
+      "training": {
+        "maximum_epochs": 50,
+        "learning_rate": 0.0001,
+        "weight_decay": 0.05,
+        "batch_size": 32,
+        "official_weights": "ViT_B_16_Weights.IMAGENET1K_V1"
+      }
+    },
+    "resnet50": {
+      "replicate_seeds": [
+        42,
+        43,
+        44
+      ],
+      "checkpoints": {
+        "42": "/export/home/kalsoaks/Documents/Thesis/Iteration 4/artifacts/checkpoints/teachers/resnet50/seed_42/best.pt",
+        "43": "/export/home/kalsoaks/Documents/Thesis/Iteration 4/artifacts/checkpoints/teachers/resnet50/seed_43/best.pt",
+        "44": "/export/home/kalsoaks/Documents/Thesis/Iteration 4/artifacts/checkpoints/teachers/resnet50/seed_44/best.pt"
+      },
+      "training_initialization": "ResNet50_Weights.IMAGENET1K_V2",
+      "official_weights_url": "https://download.pytorch.org/models/resnet50-11ad3fa6.pth",
+      "official_weights_sha256": "11ad3fa62ca79e40addfd354a8ec4b7c75143b3038b8d2a807fbc68deab379ca",
+      "training": {
+        "maximum_epochs": 100,
+        "learning_rate": 0.0001,
+        "weight_decay": 0.0001,
+        "batch_size": 32,
+        "official_weights": "ResNet50_Weights.IMAGENET1K_V2"
+      }
+    }
+  },
+  "students": [
+    "shufflenet_v2_x0_5",
+    "mobilenet_v2",
+    "mobilenet_v3_small"
+  ],
+  "student_initialization": "weights=None (scratch)",
+  "student_replicate_seeds": [
+    42,
+    43,
+    44
+  ],
+  "primary_kd": {
+    "temperature": 4.0,
+    "alpha_hard": 0.25,
+    "alpha_soft": 0.75
+  },
+  "full_alpha_0_50_experiment": {
+    "enabled": true,
+    "students": [
+      "shufflenet_v2_x0_5",
+      "mobilenet_v2",
+      "mobilenet_v3_small"
+    ],
+    "teachers": [
+      "vit_b16",
+      "resnet50"
+    ],
+    "alpha_hard": 0.5,
+    "alpha_soft": 0.5,
+    "temperature": 4.0,
+    "replicate_seeds": [
+      42,
+      43,
+      44
+    ],
+    "full_robustness_and_classwise_evaluation": true
+  },
+  "temperature_ablation": {
+    "enabled": true,
+    "teachers": [
+      "vit_b16",
+      "resnet50"
+    ],
+    "student": "shufflenet_v2_x0_5",
+    "matched_replicate_seeds": [
+      42,
+      43,
+      44
+    ],
+    "temperatures": [
+      2.0,
+      4.0,
+      8.0
+    ],
+    "loss_weightings": [
+      {
+        "alpha_hard": 0.25,
+        "alpha_soft": 0.75
+      },
+      {
+        "alpha_hard": 0.5,
+        "alpha_soft": 0.5
+      }
+    ],
+    "full_robustness_and_classwise_evaluation": true
+  },
+  "training": {
+    "optimizer": "AdamW",
+    "learning_rate": 0.0003,
+    "weight_decay": 0.0001,
+    "batch_size": 32,
+    "evaluation_batch_size": 512,
+    "dataloader_workers": 8,
+    "dataloader_prefetch_factor": 4,
+    "grad_scaler_initial_scale": 4096.0,
+    "maximum_epochs": 75,
+    "warmup_epochs": 5,
+    "scheduler": "linear warm-up then cosine decay",
+    "early_stopping_patience": 10,
+    "early_stopping_min_delta": 0.0001,
+    "selection_metric": "PublicTest macro F1"
+  },
+  "robustness": {
+    "schedule": {
+      "clean": [
+        0
+      ],
+      "awgn": [
+        5,
+        10,
+        15,
+        25
+      ],
+      "gaussian_blur": [
+        0.5,
+        1.0,
+        1.5,
+        2.0
+      ],
+      "resolution": [
+        36,
+        24,
+        16,
+        12
+      ]
+    },
+    "awgn_corruption_seeds": [
+      101,
+      202,
+      303
+    ],
+    "blur_and_resolution_deterministic": true,
+    "private_test_samples": 3153
+  },
+  "reported_metrics": [
+    "WAR (identical to overall accuracy)",
+    "UAR (identical to macro recall / balanced accuracy)",
+    "accuracy",
+    "balanced_accuracy",
+    "macro_precision",
+    "macro_recall",
+    "macro_f1",
+    "micro_precision",
+    "micro_recall",
+    "micro_f1",
+    "weighted_precision",
+    "weighted_recall",
+    "weighted_f1",
+    "macro one-vs-rest ROC-AUC",
+    "macro one-vs-rest PR-AUC",
+    "Cohen's kappa",
+    "multiclass Matthews correlation coefficient",
+    "top-2 accuracy",
+    "mean confidence",
+    "multiclass Brier score",
+    "15-bin expected calibration error",
+    "per-class precision",
+    "per-class recall",
+    "per-class F1",
+    "per-class support",
+    "per-class specificity",
+    "per-class negative predictive value",
+    "per-class false-positive and false-negative rates",
+    "per-class one-vs-rest accuracy",
+    "per-class ROC-AUC and PR-AUC",
+    "TP, FP, FN and TN per class",
+    "raw and row-normalized confusion matrices for every run and family",
+    "mean, sample standard deviation, SEM and 95% t-interval half-width"
+  ],
+  "remaining_limitation": "Three matched replicates improve reliability but still provide limited power for uncertainty estimates. The experiment uses one dataset and a targeted, not exhaustive, KD hyperparameter ablation.",
+  "software": {
+    "python": "3.9.23 (main, Jun 27 2025, 00:00:00) \n[GCC 11.5.0 20240719 (Red Hat 11.5.0-7)]",
+    "torch": "2.1.2+cu121",
+    "devices": [
+      "cuda:0"
+    ],
+    "cuda_devices": [
+      "NVIDIA RTX A6000"
+    ],
+    "parallel_gpu_workers": 1
+  }
+}

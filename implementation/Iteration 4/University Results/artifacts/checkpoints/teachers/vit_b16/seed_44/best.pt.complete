@@ -1,0 +1,8 @@
+{
+  "completed": true,
+  "run_id": "teacher__vit_b16__teacherseed44",
+  "replicate_seed": 44,
+  "teacher_seed": 44,
+  "best_epoch": 26,
+  "best_validation_macro_f1": 0.7751084854282267
+}

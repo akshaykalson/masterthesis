@@ -1,0 +1,3 @@
+model,role,pretrained_weights,seed,best_epoch,public_validation_accuracy,public_validation_macro_f1,private_test_accuracy,private_test_macro_f1,checkpoint
+"MobileNetV2, scratch",Student,None (scratch),42,31,0.8558924663957487,0.7731394016269679,0.8426895020615287,0.6954178847874946,artifacts/checkpoints/mobilenet_v2_scratch_baseline_best.pt
+"MobileNetV3 Small, scratch",Student,None (scratch),42,35,0.8374492028758987,0.725754307545151,0.8315889628924833,0.700778996908665,artifacts/checkpoints/mobilenet_v3_small_scratch_baseline_best.pt
