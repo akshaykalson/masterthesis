@@ -15,6 +15,7 @@ Backup of the thesis workspace on 17 November 2026. The original folder structur
 
 - Implementation notebooks from the development iterations and the submitted notebook.
 - The earlier notebook version inside the results ZIP is retained under `implementation/Iteration 4/Archived_bundle_metadata/`. The ZIP's checkpoint files match the extracted copies, and its README and salvage list are already present under `University_A6000_Takeaway/`.
+- Two earlier notebooks from the dataset-transfer ZIP are preserved under `implementation/Archived_transfer_notebooks/`; the dataset and its downloaded dependency copy are excluded.
 - Available trained checkpoints, their completion markers (needed to reuse completed runs), saved predictions, experiment tables, and plots. Earlier experiment files are retained as historical records; their presence does not mean they contributed to the final reported results.
 - Downloaded initial model weights where present in the selected experiment folders.
 - Final report PDF and the current LaTeX source, bibliography, and figure assets.
