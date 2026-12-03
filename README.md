@@ -1,4 +1,13 @@
-# Abstract
+# **Knowledge Distillation for Robustness**
+
+*Investigating the Impact of Knowledge Distillation on Robustness in Facial Expression Recognition under Degraded Inputs*
+
+**Akshay Kalson · Master of Science in Artificial Intelligence**<br>
+Brandenburg University of Technology Cottbus–Senftenberg
+
+[Thesis report](USB/Thesis%20Report_AkshayKalson.pdf) · [Implementation notebook](USB/Thesis%20Code_AkshayKalson.ipynb) · [Experimental results](USB/Experiment%20Results_AkshayKalson.csv) · [Defence presentation](literature/presentations/Akshay_Kalson_Thesis_Defence.pptx)
+
+## Abstract
 
 Facial expression recognition (FER) classifies visible facial expressions and supports applications such as human–computer interaction. However, recognition performance can decline when image quality deteriorates. This thesis investigates whether knowledge distillation (KD), which trains a compact student model using guidance from a larger teacher, improves robustness to image degradations that are absent from training.
 
@@ -6,96 +15,35 @@ In this thesis, a Vision Transformer (ViT-B/16) teacher guides a ShuffleNetV2 x0
 
 With the primary KD setting, the distilled student achieved higher mean accuracy than the scratch baseline at every tested blur and reduced-resolution level. Knowledge distillation also improved the overall accuracy of the distilled model under mild noise, but the performance of the distilled model was lower than the baseline under stronger noise. These accuracy gains did not consistently translate into higher macro-F1 or improvements across all emotions. Thus, guidance from a stronger teacher provided benefits under specific image conditions but did not guarantee better robustness. The benefits depended on the type and severity of degradation and the emotion being recognised.
 
-**Thesis:** *Investigating the Impact of Knowledge Distillation on Robustness in Facial Expression Recognition under Degraded Inputs*
-
-**Author:** Akshay Kalson · M.Sc. Artificial Intelligence<br>
-**Institution:** Brandenburg University of Technology Cottbus–Senftenberg
-
-[Thesis report](USB/Thesis%20Report_AkshayKalson.pdf) · [Implementation notebook](USB/Thesis%20Code_AkshayKalson.ipynb) · [Experimental results](USB/Experiment%20Results_AkshayKalson.csv) · [Defence presentation](literature/presentations/Akshay_Kalson_Thesis_Defence.pptx)
+[Source: thesis abstract](USB/Thesis%20Report_AkshayKalson.pdf#page=4)
 
 ## Research Objectives and Contributions
 
-The study investigates whether teacher guidance during training on clean images improves a compact model's recognition of facial expressions under degraded test conditions. Its objectives are to:
+The main objective is to assess whether KD improves FER robustness and to quantify how performance changes under standard and distilled training. The following objectives define the study’s contributions:
 
-- Compare ShuffleNetV2 x0.5 students trained with and without ViT-B/16 guidance, using shared training settings and three matched runs.
-- Measure how the difference between the students changes across four levels each of Gaussian noise, Gaussian blur, and reduced resolution.
-- Assess overall accuracy alongside macro-F1 and per-emotion results to identify improvements and losses that an overall score alone may conceal.
+- **Assess the benefit of clean-image distillation for FER.** Establish a comparison between scratch-trained and knowledge-distilled ShuffleNetV2 students, keeping the architecture, training data, and shared training settings the same across three matched runs. This provides evidence on whether guidance from a ViT teacher improves the compact student’s recognition when the tested degradations are absent from training.
 
-The resulting implementation retains training histories, model checkpoints, predictions, and evaluation tables to support inspection and recalculation of the reported comparisons.
+- **Quantify robustness for each degradation and strength.** Apply Gaussian noise, Gaussian blur, and reduced resolution separately to FERPlus test images, using four levels of each degradation. Evaluate the saved models on identical test conditions, compare their performance with the clean-image results, and report differences between the students. This provides a detailed account of where KD helps or hurts as image quality decreases.
+
+- **Examine whether the benefits extend across emotions.** Use accuracy to assess how often predictions are correct. Complement it with macro-F1, which gives each emotion equal weight while accounting for missed and incorrect predictions. Examine individual emotion scores and use confusion matrices to show which expressions are mistaken for one another. This identifies gains and losses that overall accuracy alone can hide.
+
+[Source: Section 1.3, pages 2–3](USB/Thesis%20Report_AkshayKalson.pdf#page=16)
 
 ## Methodology and Implementation
 
-The teacher is frozen during distillation, while the student learns from both the correct labels and the teacher's guidance. At evaluation time, the student makes predictions independently of the teacher. Checkpoints are selected using macro-F1 on the clean validation split; final testing uses the separate test split.
+The methodology follows four phases: training the ViT teacher, training the baseline ShuffleNet, training the distilled ShuffleNet, and testing the saved models on clean and degraded images. The main comparison uses ViT-B/16 as the frozen teacher and ShuffleNetV2 x0.5 as the small student. All student runs use the same data splits and training settings, and matching seeds are paired for comparison. The planned difference is that the distilled student also receives guidance from ViT. Because noise, blur, and reduced resolution are added only after training, the final results show whether this teacher guidance changes how well the student handles image damage that it did not see during training.
 
-<details>
-<summary><strong>Models, training settings, and degradation levels</strong></summary>
+[Source: Section 4.9, page 58](USB/Thesis%20Report_AkshayKalson.pdf#page=72)
 
-| Component | Setting used in the thesis |
-|---|---|
-| Dataset | FERPlus, with eight expression classes |
-| Teacher | ViT-B/16, initialised with ImageNet-1K weights and fine-tuned on FERPlus |
-| Student | ShuffleNetV2 x0.5, with an eight-class classifier and 349,992 trainable parameters |
-| Baseline | The same ShuffleNet architecture, trained from random weights using the expression labels alone |
-| Distillation | Guidance from the teacher's final class scores, combined with learning from the correct labels |
-| Primary KD setting | Temperature `T = 4`; hard-label weight `α = 0.25`, with `1 − α = 0.75` weighting the teacher-guidance term |
-| Additional KD settings | `T ∈ {2, 4, 8}` and `α ∈ {0.25, 0.50}` |
-| Repeated runs | Three matched training runs, using seeds `42`, `43`, and `44` |
-| Model selection | Best macro-F1 on the clean validation split (`PublicTest`) |
-| Final evaluation | The same 3,153 retained `PrivateTest` images under every test condition |
+## Implementation and Reproducibility
 
-The frozen teacher supplies guidance during student training. The trained student makes its own predictions during evaluation without needing the teacher.
+The experiments were implemented in a Jupyter notebook using Python 3.9.23 and PyTorch 2.1.2 with CUDA 12.1 on an NVIDIA RTX A6000 GPU. PyTorch provides the model-training operations, while TorchVision supplies the ViT and ShuffleNet implementations and the image-preparation functions. NumPy and pandas are used to organise the data and results, and scikit-learn is used to calculate the evaluation metrics.
 
-### Controlled Degradation Evaluation
+The same notebook covers data preparation, teacher training, baseline and distilled student training, and final evaluation. The data splits, training settings, and seeds are specified in the preceding sections. For each run, the settings, training history, best saved model, and test predictions are retained. These records allow the reported scores to be recalculated and linked to the corresponding experiment.
 
-Each degradation was applied separately, at four levels, alongside evaluation on the original images.
-
-| Degradation | Tested levels |
-|---|---|
-| Additive white Gaussian noise | Standard deviation `σ = 5, 10, 15, 25`, expressed on the 0–255 pixel scale |
-| Gaussian blur | Standard deviation `σ = 0.5, 1.0, 1.5, 2.0` pixels |
-| Reduced resolution | `36 × 36`, `24 × 24`, `16 × 16`, and `12 × 12` pixels, downsampled from the original `48 × 48` images |
-
-The reduced-resolution images were enlarged back to `48 × 48` before the shared model preparation resized them to `224 × 224`. Noise evaluation used three independently generated versions at each level, with seeds `101`, `202`, and `303`.
-
-</details>
-
-## Experimental Results and Analysis
-
-**Teacher guidance helped under some image conditions, but did not guarantee better robustness or better recognition of every emotion.**
-
-For the primary setting, temperature `T = 4` and hard-label weight `α = 0.25`:
-
-| Test condition | Distilled student compared with the scratch baseline |
-|:---|:---|
-| Gaussian blur | Higher mean accuracy at every tested blur level |
-| Reduced resolution | Higher mean accuracy at every tested resolution level |
-| Gaussian noise | Higher mean accuracy under mild noise; lower accuracy under stronger noise |
-| Performance across emotions | Accuracy gains did not consistently translate into better macro-F1 or improvements for every emotion |
-
-Accuracy measures the fraction of images classified correctly. Macro-F1 gives each expression equal weight, making it useful for examining performance when some expressions are much less common than others.
-
-<details>
-<summary>View accuracy and macro-F1 under noise, blur, and reduced resolution</summary>
-
-**Gaussian noise**
-
-![Accuracy and macro-F1 of the teacher, scratch student, and distilled student as Gaussian noise increases](figures/results/awgn_primary_metrics.png)
-
-**Gaussian blur**
-
-![Accuracy and macro-F1 of the teacher, scratch student, and distilled student as Gaussian blur increases](figures/results/blur_primary_metrics.png)
-
-**Reduced resolution**
-
-![Accuracy and macro-F1 of the teacher, scratch student, and distilled student as image resolution decreases](figures/results/resolution_primary_metrics.png)
-
-</details>
-
-The plots show means across three matched training runs. Noise scores are first averaged across three noise versions within each run. The findings are limited to the dataset, models, and degradation levels tested; the full analysis and limitations are in Chapters 5 and 6 of the [report](USB/Thesis%20Report_AkshayKalson.pdf).
+[Source: Section 4.8, pages 57–58](USB/Thesis%20Report_AkshayKalson.pdf#page=71)
 
 ## Repository Contents
-
-The submitted report, implementation notebook, results, and supporting experiment files are provided below.
 
 | Material | Where to start |
 |---|---|
@@ -107,22 +55,9 @@ The submitted report, implementation notebook, results, and supporting experimen
 | Thesis defence slides | [Akshay_Kalson_Thesis_Defence.pptx](literature/presentations/Akshay_Kalson_Thesis_Defence.pptx) |
 | Report source and figures | [main.tex](main.tex), [chapter sources](contents/global/), [bibliography](bib/example.bib), and [figures](figures/) |
 
-The implementation also retains experiments with ResNet-50 teachers and MobileNet students, along with earlier development iterations. The thesis's main analysis focuses on ViT-B/16 and ShuffleNetV2 x0.5. The `poster/` directory contains separate research-module work.
+[Notebook and results guide](USB/README.md) · [Git LFS download instructions](#downloading-checkpoints) · [File manifest](backup_manifest.json)
 
-## Implementation and Reproducibility
-
-The implementation uses Python, PyTorch, TorchVision, NumPy, pandas, scikit-learn, Matplotlib, and Jupyter notebooks.
-
-<details>
-<summary><strong>Environment, data, and downloading the model files</strong></summary>
-
-Start with the [submitted notebook](USB/Thesis%20Code_AkshayKalson.ipynb) to read the code and saved outputs, or the [results CSV](USB/Experiment%20Results_AkshayKalson.csv) to explore the recorded scores without rerunning training. The [notebook and results guide](USB/README.md) explains the required packages, data files, execution settings, and result columns.
-
-To run the experiments, obtain the FER data separately and set the notebook's `PROJECT_ROOT_OVERRIDE` to your experiment directory. Check the GPU profile, data paths, and training-run limit before starting a fresh run. The supplied configuration includes settings for the university A6000 system; adapt these to your hardware as described in the guide.
-
-### Downloading model weights and saved predictions
-
-Checkpoints and prediction arrays use **Git LFS**, which stores large files separately from the ordinary Git history. Install Git LFS before cloning to retrieve the actual files:
+### Downloading checkpoints
 
 ```sh
 git lfs install
@@ -131,12 +66,8 @@ cd masterthesis
 git lfs pull
 ```
 
-Use a Git LFS clone when working with the saved models. The repository also includes a [file manifest](backup_manifest.json) with checksums for verifying the archived experiment files.
+## Attribution
 
-</details>
+**Advisers:** Dr.-Ing. Ibtissam Saadi and Prof. Dr. habil. Douglas W. Cunningham.
 
-## Acknowledgements and Attribution
-
-This work was completed for my Master of Science in Artificial Intelligence at BTU Cottbus–Senftenberg, under the supervision of **Dr.-Ing. Ibtissam Saadi** and **Prof. Dr. habil. Douglas W. Cunningham**.
-
-The thesis credits the datasets, architectures, software, and research used in the study. The [licence file](LICENSE) accompanies the original LaTeX template. Literature papers, pretrained weights, and other third-party materials retain their respective rights and licences.
+The [licence file](LICENSE) accompanies the original LaTeX thesis template. Literature papers, pretrained weights, and other third-party materials retain their respective rights and licences.
