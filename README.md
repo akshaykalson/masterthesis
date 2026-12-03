@@ -1,28 +1,65 @@
-![Thesis overview: ViT-B/16 teacher, ShuffleNetV2 student, 349,992 student parameters, three matched runs, twelve degradation levels](docs/assets/thesis-overview.svg)
+# Abstract
 
-# Knowledge Distillation for Robust Facial Expression Recognition
+Facial expression recognition (FER) classifies visible facial expressions and supports applications such as human–computer interaction. However, recognition performance can decline when image quality deteriorates. This thesis investigates whether knowledge distillation (KD), which trains a compact student model using guidance from a larger teacher, improves robustness to image degradations that are absent from training.
 
-**Akshay Kalson · M.Sc. Artificial Intelligence**<br>
-Brandenburg University of Technology Cottbus–Senftenberg
+In this thesis, a Vision Transformer (ViT-B/16) teacher guides a ShuffleNetV2 x0.5 student via logit-based knowledge distillation (KD). The distilled student is compared with a scratch-trained baseline of the same architecture across three matched training runs. All models are trained on undegraded images from the FERPlus dataset and evaluated on undegraded images as well as images subjected to four levels each of additive white Gaussian noise, Gaussian blur, and reduced resolution. Performance is assessed using accuracy, macro-F1, and per-emotion results.
 
-**[Read the thesis](USB/Thesis%20Report_AkshayKalson.pdf) · [Explore the code](USB/Thesis%20Code_AkshayKalson.ipynb) · [View the results](USB/Experiment%20Results_AkshayKalson.csv) · [Defence slides](literature/presentations/Akshay_Kalson_Thesis_Defence.pptx)**
+With the primary KD setting, the distilled student achieved higher mean accuracy than the scratch baseline at every tested blur and reduced-resolution level. Knowledge distillation also improved the overall accuracy of the distilled model under mild noise, but the performance of the distilled model was lower than the baseline under stronger noise. These accuracy gains did not consistently translate into higher macro-F1 or improvements across all emotions. Thus, guidance from a stronger teacher provided benefits under specific image conditions but did not guarantee better robustness. The benefits depended on the type and severity of degradation and the emotion being recognised.
 
-Can a small facial expression recognition model learn to handle poor image quality by learning from a larger teacher? In my master's thesis, I built and evaluated a PyTorch training pipeline to investigate this question. Both students learned from clean images; noise, blur, and reduced resolution were introduced only at test time.
+**Thesis:** *Investigating the Impact of Knowledge Distillation on Robustness in Facial Expression Recognition under Degraded Inputs*
 
-| Research focus | Core comparison | Evaluation |
-|:---|:---|:---|
-| Robust recognition under degraded images | ViT-guided ShuffleNet vs. the same architecture trained from scratch | FERPlus · 8 expressions · 3 matched runs |
+**Author:** Akshay Kalson · M.Sc. Artificial Intelligence<br>
+**Institution:** Brandenburg University of Technology Cottbus–Senftenberg
 
-**Tools:** Python · PyTorch · TorchVision · NumPy · pandas · scikit-learn · Matplotlib · Jupyter
+[Thesis report](USB/Thesis%20Report_AkshayKalson.pdf) · [Implementation notebook](USB/Thesis%20Code_AkshayKalson.ipynb) · [Experimental results](USB/Experiment%20Results_AkshayKalson.csv) · [Defence presentation](literature/presentations/Akshay_Kalson_Thesis_Defence.pptx)
 
-## What I built
+## Research Objectives and Contributions
 
-- **Teacher and student training:** fine-tuned a pretrained ViT-B/16 and trained compact ShuffleNetV2 students with and without logit-based distillation, which uses the teacher's final class scores.
-- **A controlled evaluation pipeline:** tested saved models on the same images at four levels each of noise, blur, and reduced resolution, with repeated training runs and shared noise versions.
-- **Analysis beyond overall accuracy:** compared macro-F1, individual emotion scores, confusion matrices, and Grad-CAM visualisations to examine where the student benefited and where it struggled.
-- **Traceable experiment outputs:** retained notebooks, configurations, training histories, checkpoints, predictions, and result tables so the reported comparisons can be inspected and recalculated.
+The study investigates whether teacher guidance during training on clean images improves a compact model's recognition of facial expressions under degraded test conditions. Its objectives are to:
 
-## Main findings
+- Compare ShuffleNetV2 x0.5 students trained with and without ViT-B/16 guidance, using shared training settings and three matched runs.
+- Measure how the difference between the students changes across four levels each of Gaussian noise, Gaussian blur, and reduced resolution.
+- Assess overall accuracy alongside macro-F1 and per-emotion results to identify improvements and losses that an overall score alone may conceal.
+
+The resulting implementation retains training histories, model checkpoints, predictions, and evaluation tables to support inspection and recalculation of the reported comparisons.
+
+## Methodology and Implementation
+
+The teacher is frozen during distillation, while the student learns from both the correct labels and the teacher's guidance. At evaluation time, the student makes predictions independently of the teacher. Checkpoints are selected using macro-F1 on the clean validation split; final testing uses the separate test split.
+
+<details>
+<summary><strong>Models, training settings, and degradation levels</strong></summary>
+
+| Component | Setting used in the thesis |
+|---|---|
+| Dataset | FERPlus, with eight expression classes |
+| Teacher | ViT-B/16, initialised with ImageNet-1K weights and fine-tuned on FERPlus |
+| Student | ShuffleNetV2 x0.5, with an eight-class classifier and 349,992 trainable parameters |
+| Baseline | The same ShuffleNet architecture, trained from random weights using the expression labels alone |
+| Distillation | Guidance from the teacher's final class scores, combined with learning from the correct labels |
+| Primary KD setting | Temperature `T = 4`; hard-label weight `α = 0.25`, with `1 − α = 0.75` weighting the teacher-guidance term |
+| Additional KD settings | `T ∈ {2, 4, 8}` and `α ∈ {0.25, 0.50}` |
+| Repeated runs | Three matched training runs, using seeds `42`, `43`, and `44` |
+| Model selection | Best macro-F1 on the clean validation split (`PublicTest`) |
+| Final evaluation | The same 3,153 retained `PrivateTest` images under every test condition |
+
+The frozen teacher supplies guidance during student training. The trained student makes its own predictions during evaluation without needing the teacher.
+
+### Controlled Degradation Evaluation
+
+Each degradation was applied separately, at four levels, alongside evaluation on the original images.
+
+| Degradation | Tested levels |
+|---|---|
+| Additive white Gaussian noise | Standard deviation `σ = 5, 10, 15, 25`, expressed on the 0–255 pixel scale |
+| Gaussian blur | Standard deviation `σ = 0.5, 1.0, 1.5, 2.0` pixels |
+| Reduced resolution | `36 × 36`, `24 × 24`, `16 × 16`, and `12 × 12` pixels, downsampled from the original `48 × 48` images |
+
+The reduced-resolution images were enlarged back to `48 × 48` before the shared model preparation resized them to `224 × 224`. Noise evaluation used three independently generated versions at each level, with seeds `101`, `202`, and `303`.
+
+</details>
+
+## Experimental Results and Analysis
 
 **Teacher guidance helped under some image conditions, but did not guarantee better robustness or better recognition of every emotion.**
 
@@ -56,55 +93,9 @@ Accuracy measures the fraction of images classified correctly. Macro-F1 gives ea
 
 The plots show means across three matched training runs. Noise scores are first averaged across three noise versions within each run. The findings are limited to the dataset, models, and degradation levels tested; the full analysis and limitations are in Chapters 5 and 6 of the [report](USB/Thesis%20Report_AkshayKalson.pdf).
 
-## Thesis abstract
+## Repository Contents
 
-**Full title:** *Investigating the Impact of Knowledge Distillation on Robustness in Facial Expression Recognition under Degraded Inputs*
-
-Facial expression recognition (FER) classifies visible facial expressions and supports applications such as human–computer interaction. However, recognition performance can decline when image quality deteriorates. This thesis investigates whether knowledge distillation (KD), which trains a compact student model using guidance from a larger teacher, improves robustness to image degradations that are absent from training.
-
-In this thesis, a Vision Transformer (ViT-B/16) teacher guides a ShuffleNetV2 x0.5 student via logit-based knowledge distillation (KD). The distilled student is compared with a scratch-trained baseline of the same architecture across three matched training runs. All models are trained on undegraded images from the FERPlus dataset and evaluated on undegraded images as well as images subjected to four levels each of additive white Gaussian noise, Gaussian blur, and reduced resolution. Performance is assessed using accuracy, macro-F1, and per-emotion results.
-
-With the primary KD setting, the distilled student achieved higher mean accuracy than the scratch baseline at every tested blur and reduced-resolution level. Knowledge distillation also improved the overall accuracy of the distilled model under mild noise, but the performance of the distilled model was lower than the baseline under stronger noise. These accuracy gains did not consistently translate into higher macro-F1 or improvements across all emotions. Thus, guidance from a stronger teacher provided benefits under specific image conditions but did not guarantee better robustness. The benefits depended on the type and severity of degradation and the emotion being recognised.
-
-## Experimental setup
-
-The teacher is frozen during distillation, while the student learns from both the correct labels and the teacher's guidance. At evaluation time, the student makes predictions independently of the teacher. Checkpoints are selected using macro-F1 on the clean validation split; final testing uses the separate test split.
-
-<details>
-<summary><strong>Models, training settings, and degradation levels</strong></summary>
-
-| Component | Setting used in the thesis |
-|---|---|
-| Dataset | FERPlus, with eight expression classes |
-| Teacher | ViT-B/16, initialised with ImageNet-1K weights and fine-tuned on FERPlus |
-| Student | ShuffleNetV2 x0.5, with an eight-class classifier and 349,992 trainable parameters |
-| Baseline | The same ShuffleNet architecture, trained from random weights using the expression labels alone |
-| Distillation | Guidance from the teacher's final class scores, combined with learning from the correct labels |
-| Primary KD setting | Temperature `T = 4`; hard-label weight `α = 0.25`, with `1 − α = 0.75` weighting the teacher-guidance term |
-| Additional KD settings | `T ∈ {2, 4, 8}` and `α ∈ {0.25, 0.50}` |
-| Repeated runs | Three matched training runs, using seeds `42`, `43`, and `44` |
-| Model selection | Best macro-F1 on the clean validation split (`PublicTest`) |
-| Final evaluation | The same 3,153 retained `PrivateTest` images under every test condition |
-
-The frozen teacher supplies guidance during student training. The trained student makes its own predictions during evaluation without needing the teacher.
-
-### Image degradations
-
-Each degradation was applied separately, at four levels, alongside evaluation on the original images.
-
-| Degradation | Tested levels |
-|---|---|
-| Additive white Gaussian noise | Standard deviation `σ = 5, 10, 15, 25`, expressed on the 0–255 pixel scale |
-| Gaussian blur | Standard deviation `σ = 0.5, 1.0, 1.5, 2.0` pixels |
-| Reduced resolution | `36 × 36`, `24 × 24`, `16 × 16`, and `12 × 12` pixels, downsampled from the original `48 × 48` images |
-
-The reduced-resolution images were enlarged back to `48 × 48` before the shared model preparation resized them to `224 × 224`. Noise evaluation used three independently generated versions at each level, with seeds `101`, `202`, and `303`.
-
-</details>
-
-## Explore the repository
-
-For a first look, start with the report or the submitted notebook, which includes explanations and saved outputs. No training run is needed to read these materials.
+The submitted report, implementation notebook, results, and supporting experiment files are provided below.
 
 | Material | Where to start |
 |---|---|
@@ -118,7 +109,9 @@ For a first look, start with the report or the submitted notebook, which include
 
 The implementation also retains experiments with ResNet-50 teachers and MobileNet students, along with earlier development iterations. The thesis's main analysis focuses on ViT-B/16 and ShuffleNetV2 x0.5. The `poster/` directory contains separate research-module work.
 
-## Run or reproduce the experiments
+## Implementation and Reproducibility
+
+The implementation uses Python, PyTorch, TorchVision, NumPy, pandas, scikit-learn, Matplotlib, and Jupyter notebooks.
 
 <details>
 <summary><strong>Environment, data, and downloading the model files</strong></summary>
@@ -142,7 +135,7 @@ Use a Git LFS clone when working with the saved models. The repository also incl
 
 </details>
 
-## Author and acknowledgements
+## Acknowledgements and Attribution
 
 This work was completed for my Master of Science in Artificial Intelligence at BTU Cottbus–Senftenberg, under the supervision of **Dr.-Ing. Ibtissam Saadi** and **Prof. Dr. habil. Douglas W. Cunningham**.
 
